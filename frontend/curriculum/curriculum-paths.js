@@ -240,22 +240,22 @@ const FOUNDATION_CURRICULUM = (() => {
   const java = "Java", javaUnit = "Primul program Java";
   const javaStart = [
     syntax(java, javaUnit, 1, "path-java-main", "Clasa și metoda main",
-      "Într-un program Java clasic, metoda <code>main</code> este punctul de intrare. <code>static</code> permite pornirea fără crearea unui obiect. În <code>Main.java</code>, clasa publică se numește <code>Main</code>.",
+      "Într-un program Java clasic, metoda <code>main</code> este punctul de intrare. <code>static</code> permite pornirea fără crearea unui obiect. În <code>Main.java</code>, clasa publică se numește <code>Main</code>.</p><p>Urmărește perechile de acolade din exemplu. Perechea exterioară delimitează clasa Main, iar perechea interioară delimitează main. Dacă pornești exemplul cu metoda goală, consola rămâne goală. Ca să apară un mesaj, apelul de afișare trebuie pus în interiorul metodei.",
       "public static void main(String[] args) {}", "public class Main {\n    public static void main(String[] args) {\n    }\n}",
       "Scrie declarația metodei main cu parametrul String[] args și corp gol.", "public static void main(String[] args) {}",
       "public\\s+static\\s+void\\s+main\\s*\\(\\s*String\\s*\\[\\s*\\]\\s*args\\s*\\)\\s*\\{\\s*\\}", "main primește un tablou de texte și nu întoarce o valoare."),
     syntax(java, javaUnit, 2, "path-java-import", "Import și nume de clase",
-      "<code>import</code> se scrie înaintea clasei. El îți permite să scrii numele scurt al unei clase în locul numelui complet cu pachet.",
+      "<code>import</code> se scrie înaintea clasei. El îți permite să scrii numele scurt al unei clase în locul numelui complet cu pachet.</p><p>Imaginează-ți două clase cu același nume scurt, dar aflate în pachete diferite. Pachetul precizează la care te referi. În java.util.Scanner, java.util este pachetul și Scanner este clasa. Instrucțiunea import îți dă apoi voie să scrii Scanner în acest fișier.",
       "import java.util.Scanner;", "import java.util.Scanner;\nimport java.util.ArrayList;\n// java.lang este disponibil implicit, de exemplu String.",
       "Scrie importul clasei ArrayList din pachetul java.util.", "import java.util.ArrayList;",
       "import\\s+java\\s*\\.\\s*util\\s*\\.\\s*ArrayList\\s*;", "Scrie pachetul și clasa, separate prin punct."),
     syntax(java, javaUnit, 3, "path-java-print", "Afișezi text cu println",
-      "<code>System.out.println</code> scrie o valoare și trece pe rând nou. Textul se pune între ghilimele duble.",
+      "<code>System.out.println</code> scrie o valoare și trece pe rând nou. Textul se pune între ghilimele duble.</p><p>În fila Exemple, prezice cele două rânduri înainte de a le citi: primul apel conține textul Java între ghilimele, iar al doilea o adunare. Rezultatul este Java pe primul rând și 5 pe al doilea. Dacă pui și adunarea între ghilimele, vei vedea caracterele 2 + 3.",
       'System.out.println("Bună");', 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Java");\n        System.out.println(2 + 3);\n    }\n}',
       'Afișează exact "Salut!" folosind println. Scrie o instrucțiune.', 'System.out.println("Salut!");',
       'System\\s*\\.\\s*out\\s*\\.\\s*println\\s*\\(\\s*"Salut!"\\s*\\)\\s*;', "Un apel Java se încheie cu punct și virgulă."),
     syntax(java, javaUnit, 4, "path-java-int", "Variabilă, tip și valoare",
-      "<code>int</code> reprezintă un număr întreg. Declari tipul înaintea numelui. Poți folosi variabila într-o expresie după ce i-ai dat o valoare.",
+      "<code>int</code> reprezintă un număr întreg. Declari tipul înaintea numelui. Poți folosi variabila într-o expresie după ce i-ai dat o valoare.</p><p>Gândește-te la scorul unui joc. După int scor = 3, instrucțiunea int total = scor + 2 calculează 5 și îl păstrează sub numele total. Acum ai două valori disponibile: scor este încă 3, iar total este 5. Alege ce nume trimiți la afișare în funcție de ce vrei să vadă jucătorul.",
       "int scor = 3;", "int scor = 3;\nint total = scor + 2;\nSystem.out.println(total);",
       "Declară o variabilă int numită puncte cu valoarea inițială 7.", "int puncte = 7;",
       "int\\s+puncte\\s*=\\s*7\\s*;", "Scrie tip, nume, =, valoare, apoi ;.")
@@ -264,29 +264,97 @@ const FOUNDATION_CURRICULUM = (() => {
   const py = "Python", pyUnit = "Primele linii în Python";
   const pythonStart = [
     syntax(py, pyUnit, 1, "path-python-print", "Afișezi o valoare cu print",
-      "<code>print()</code> afișează valoarea dintre paranteze. Ghilimelele semnalează text. Fără ghilimele, o expresie ca <code>2 + 3</code> este calculată.",
+      "<code>print()</code> afișează valoarea dintre paranteze. Ghilimelele semnalează text. Fără ghilimele, o expresie ca <code>2 + 3</code> este calculată.</p><p>Citește cele trei apeluri din fila Exemple ca pe trei rânduri ale ecranului. Primul scrie Bună, al doilea calculează 5, al treilea afișează caracterele 2 + 3. Ca să verifici singur diferența, prezice ce s-ar schimba dacă ai pune ghilimele și în al doilea apel.",
       'print("Salut!")', 'print("Bună")\nprint(2 + 3)\nprint("2 + 3")',
       "Afișează exact textul Salut! pe un rând.", 'print("Salut!")',
       String.raw`print\s*\(\s*(?:"Salut!"|'Salut!')\s*\)\s*;?`, "Scrie Salut! între ghilimele, în apelul print."),
     syntax(py, pyUnit, 2, "path-python-variable", "Salvezi o valoare într-o variabilă",
-      "O atribuire precum <code>n = 2</code> asociază numele unei valori. Python deduce tipul din valoare. Poți folosi ulterior numele fără ghilimele.",
+      "O atribuire precum <code>n = 2</code> asociază numele unei valori. Python deduce tipul din valoare. Poți folosi ulterior numele fără ghilimele.</p><p>Citește n = 2 de la dreapta la stânga: ia valoarea 2 și asociaz-o numelui n. Apoi print(n + 3) afișează 5. Dacă mai scrii o dată print(n), vezi tot 2, deoarece între cele două afișări nu ai atribuit altă valoare lui n.",
       "n = 2", "n = 2\nprint(n)\nprint(n + 3)",
       "Atribuie valoarea 8 variabilei puncte.", "puncte = 8", "puncte\\s*=\\s*8\\s*;?", "Numele se scrie în stânga semnului =."),
     syntax(py, pyUnit, 3, "path-python-input", "Citești un număr",
-      "<code>input()</code> citește text. Dacă vrei să aduni două numere, folosește <code>int</code> ca să convertești textul la întreg.",
+      "<code>input()</code> citește text. Dacă vrei să aduni două numere, folosește <code>int</code> ca să convertești textul la întreg.</p><p>Dacă tastezi 2 și apoi 3 la două apeluri input(), Python primește două șiruri de caractere. Adunarea șirurilor le alipește și produce textul 23. În exemplu, fiecare int(input()) transformă întâi textul tastat în număr, așa că rezultatul adunării este 5. Pentru această conversie introdu un întreg precum 2.",
       "n = int(input())", "a = int(input())\nb = int(input())\nprint(a + b)",
       "Citește un întreg și păstrează-l în variabila varsta, într-un singur rând, fără mesaj de prompt.",
       "varsta = int(input())", "varsta\\s*=\\s*int\\s*\\(\\s*input\\s*\\(\\s*\\)\\s*\\)\\s*;?", "Apelează input() în interiorul lui int()."),
     syntax(py, pyUnit, 4, "path-python-if", "Alegi cu if",
-      "<code>if</code> execută un bloc când condiția este adevărată. Pune două puncte după condiție și indentează rândul următor.",
+      "<code>if</code> execută un bloc când condiția este adevărată. Pune două puncte după condiție și indentează rândul următor.</p><p>Ia cazul n = 0 din fila Exemple. Testul n == 0 este adevărat, deci apare zero. Reia cu n = 4: testul este fals și se execută blocul de după else, care afișează nenul. Semnul dublu == compară, iar semnul simplu = atribuie o valoare.",
       'if n > 0:\n    print("pozitiv")', 'if n == 0:\n    print("zero")\nelse:\n    print("nenul")',
       "Completează prima linie a unei condiții care testează dacă n este strict mai mare decât 10. Scrie inclusiv cele două puncte.",
       "if n > 10:", "if\\s+n\\s*>\\s*10\\s*:", "Scrie compararea înaintea celor două puncte.")
   ];
 
+  // Each first lesson asks the learner to predict an observable result.
+  function firstLook(id, track, title, theory, example, exampleNote, prompt, answers, hint, explanation) {
+    return lesson(track, "Începe aici", 0, "intro-" + id, title, {
+      division: "Informatică și Programare", theory: "<p>" + escape(theory) + "</p>",
+      example, exampleNote, prompt, acceptedAnswers: answers, hint, explanation, shortAnswer: true
+    });
+  }
+  const introductions = [
+    firstLook("python", "Python", "Urmărește valoarea unui nume",
+      "Ana are două cărți și mai primește una. În Python poți da un nume numărului de cărți. La o atribuire, citește mai întâi ce se află în dreapta semnului egal. Apoi asociază rezultatul cu numele din stânga. Urmărește pe hârtie valoarea după fiecare linie.",
+      "carti = 2\ncarti = carti + 1\nprint(carti)", "Pe ecran apare 3. Prima linie stabilește valoarea 2, a doua o actualizează, iar a treia o afișează.",
+      "Pornești cu 4 cărți. Execuți carti = carti + 2 de două ori. Ce număr afișează print(carti)?", ["8"], "Notează valoarea după prima adunare și folosește-o la a doua.", "Valorile succesive sunt 4, 6 și 8."),
+    firstLook("java", "Java", "Ce apare în consola unui program?",
+      "Consola este locul unde poți citi mesajele unui program. Într-un program Java clasic, execuția începe în metoda main. Citește instrucțiunile din interiorul acoladelor ei de sus în jos. println afișează conținutul parantezelor și trece pe un rând nou.",
+      'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Bilet");\n        System.out.println(3 + 2);\n    }\n}', "Primul rând conține Bilet. Al doilea conține 5, deoarece Java evaluează adunarea înainte de afișare.",
+      'În același program înlocuiești 3 + 2 cu "3 + 2", inclusiv ghilimelele. Ce apare acum pe al doilea rând?', ["3 + 2"], "Ghilimelele delimitează caracterele pe care le va afișa programul.", "Pe ecran apare textul 3 + 2. Ghilimelele delimitează textul în cod și dispar la afișare."),
+    firstLook("js", "JavaScript", "Câte locuri au rămas în autobuz?",
+      "O variabilă păstrează o valoare pe care programul o poate folosi din nou. Cu let poți actualiza valoarea când se schimbă situația. În exemplu pornești cu trei locuri libere. Când urcă un călător, scazi unu. console.log îți arată valoarea din acel moment.",
+      "let locuri = 3;\nlocuri = locuri - 1;\nconsole.log(locuri);", "Consola afișează 2. Numele locuri desemnează acum numărul rămas după urcare.",
+      "După exemplu coboară doi călători. Dacă execuți locuri = locuri + 2, ce valoare are locuri?", ["4"], "Reia calculul de la valoarea pe care a afișat-o consola.", "Erau două locuri libere. Cele două eliberate ridică totalul la patru."),
+    firstLook("cpp", "C & C++", "Împarți obiecte întregi în C++",
+      "Ai șapte creioane pentru două penare. Un int păstrează numere întregi. Când împarți două valori int pozitive, operatorul / îți dă numărul întreg care încape în fiecare grup. Cu % afli câte obiecte rămân.",
+      "int creioane = 7;\nint pePenar = creioane / 2;\nint ramase = creioane % 2;", "În fiecare penar intră 3 creioane și rămâne 1. Poți verifica pe hârtie: 2 × 3 + 1 = 7.",
+      "Împarți 11 creioane în grupe de câte 4. Ce valoare are 11 % 4?", ["3"], "Scoate două grupe complete din cele 11 creioane.", "Două grupe folosesc 8 creioane. Rămân 3."),
+    firstLook("cs", "C#", "Cum numești o cantitate și un text?",
+      "La un chioșc vrei să afișezi produsul și câte bucăți sunt disponibile. În C#, string este tipul pentru text, iar int este tipul pentru un număr întreg. Ghilimelele marchează începutul și sfârșitul textului. Poți aduna două cantități întregi.",
+      'string produs = "Caiet";\nint bucati = 4;\nSystem.Console.WriteLine(produs);\nSystem.Console.WriteLine(bucati + 2);', "Apar două rânduri, Caiet și 6. Ultima linie calculează o valoare pentru afișare. Valoarea din bucati rămâne 4.",
+      "Imediat după exemplu scrii System.Console.WriteLine(bucati). Ce număr apare?", ["4"], "Caută ultima instrucțiune care atribuie o valoare lui bucati.", "Singura atribuire este int bucati = 4. Adunarea folosită la afișare nu actualizează variabila."),
+    firstLook("html", "HTML", "Citește pagina ca un vizitator",
+      "HTML descrie rolul textului într-o pagină. Încadrează titlul principal între <h1> și </h1>, iar un paragraf între <p> și </p>. Browserul folosește etichetele pentru a organiza conținutul. Vizitatorul citește textul dintre ele.",
+      "<h1>Club de lectură</h1>\n<p>Ne întâlnim joi.</p>", "Club de lectură apare ca titlu. Sub el, propoziția despre întâlnire formează un paragraf.",
+      "Vrei ca titlul paginii vizibile să spună Atelier. Ce text pui între <h1> și </h1>? Scrie doar textul.", ["Atelier"], "Imaginează-ți cuvântul pe care îl citește vizitatorul în titlu.", "În <h1>Atelier</h1>, conținutul titlului este Atelier."),
+    firstLook("ts", "TypeScript & React", "Datele pe care le primește o componentă",
+      "Un buton sau o etichetă reutilizată pe o pagină poate fi o componentă React. În exemplul TSX, utilizatorul componentei îi trimite un nume prin proprietatea nume. TypeScript verifică cerința string, adică numele trebuie să fie text. Acoladele din paragraf inserează valoarea primită.",
+      'function Salut(props: { nume: string }) {\n  return <p>Salut, {props.nume}!</p>;\n}\n\n<Salut nume="Ana" />', "În pagină apare Salut, Ana! Aceeași componentă poate primi alt nume la următoarea utilizare.",
+      'Ce nume va fi afișat pentru <Salut nume="Mara" />? Scrie doar numele.', ["Mara"], "Urmărește valoarea atributului nume până la props.nume.", "Valoarea Mara ajunge în expresia dintre acolade."),
+    firstLook("rust", "Rust & Sisteme Moderne", "Când poate fi schimbată o valoare?",
+      "Un cronometru pornește de la zero și crește după fiecare secundă. În Rust, let introduce un nume, iar mut permite să îi atribui o nouă valoare. Cu += 1 adaugi unu la valoarea deja păstrată.",
+      'fn main() {\n    let mut secunde = 0;\n    secunde += 1;\n    println!("{}", secunde);\n}', "Apare 1. Perechea de acolade din șirul de afișare este înlocuită cu valoarea lui secunde.",
+      "Ce cuvânt scrii imediat după let pentru ca variabila să poată fi actualizată?", ["mut"], "Caută în declarația cronometrului cuvântul care permite schimbarea.", "Declarația let mut secunde permite atribuiri ulterioare."),
+    firstLook("go", "Go & Sisteme Distribuite", "Două măsurători în același program",
+      "Un senzor trimite două temperaturi. În interiorul unei funcții Go, := declară o variabilă și îi dă o valoare inițială. O atribuire ulterioară cu = actualizează aceeași variabilă. Citește fiecare afișare la momentul în care are loc.",
+      'package main\n\nimport "fmt"\n\nfunc main() {\n    grade := 18\n    fmt.Println(grade)\n    grade = 21\n    fmt.Println(grade)\n}', "Prima afișare arată 18, a doua 21. A doua măsurătoare înlocuiește valoarea din variabilă.",
+      "Dacă muți prima afișare imediat după grade = 21, ce număr vei vedea pe ambele rânduri?", ["21"], "Ambele apeluri citesc acum valoarea de după actualizare.", "Ultima atribuire înaintea ambelor afișări este grade = 21."),
+    firstLook("linux", "DevOps & Sisteme Linux", "În ce folder lucrezi?",
+      "Terminalul primește comenzi scrise. O comandă rulează dintr-un folder curent. Cu pwd afli calea acelui folder, cu ls vezi ce se află în el, iar cu cd urmat de numele unui subfolder intri acolo. Citește comenzile din exemplu pe rând.",
+      "pwd\nls\ncd lectii\npwd", "Dacă pornești din /home/ana și acolo există folderul lectii, ultima comandă afișează /home/ana/lectii.",
+      "Pornești din /home/ana/lectii și scrii cd .. pentru a urca un nivel. Ce cale afișează pwd?", ["/home/ana", "/home/ana/"], "Elimină ultima componentă din calea de pornire.", "Folderul părinte al lui lectii este /home/ana."),
+    firstLook("algoritmi", "Algoritmi & Structuri de Date", "Găsește un element, pas cu pas",
+      "Un algoritm este o serie de pași pe care îi poți repeta pentru alte date. Imaginează-ți trei sertare cu etichetele 7, 4 și 9. Pentru a căuta numărul 4, citești etichetele de la stânga la dreapta și te oprești la prima potrivire. Aceasta este căutarea liniară.",
+      "Lista: 7, 4, 9\nCaută: 4\nPasul 1: compară 7 cu 4\nPasul 2: compară 4 cu 4 și oprește căutarea", "Ai făcut două comparații. Dacă valoarea lipsește, trebuie să ajungi la capătul listei pentru a putea spune acest lucru.",
+      "În lista 8, 3, 5, 3 cauți prima apariție a lui 5. Câte comparații faci?", ["3"], "Numără fiecare element vizitat, inclusiv pe cel găsit.", "Compari 8, apoi 3, apoi 5. La a treia comparație te oprești."),
+    firstLook("ml", "Inteligență Artificială & ML", "Ce învață un model din exemple?",
+      "Vrei să estimezi durata unei livrări. Pentru fiecare livrare veche ai distanța și timpul real. Distanța este o informație disponibilă înainte de plecare. Timpul real este răspunsul pe care vrei să îl învețe modelul. Ca să vezi cât de bine estimează, verifică-l pe livrări păstrate separat de cele folosite la învățare.",
+      "Livrare veche: 2 km → 10 minute\nLivrare veche: 4 km → 18 minute\nLivrare nouă: 3 km → ? minute", "Pentru livrarea nouă cunoști distanța. După sosire poți compara estimarea cu durata reală.",
+      "Modelul estimează 14 minute, iar livrarea durează 17. Cu câte minute diferă estimarea de realitate? Scrie un număr.", ["3"], "Scade timpul cel mai mic din timpul cel mai mare.", "Diferența absolută este de 3 minute. În acest caz modelul a subestimat durata."),
+    firstLook("securitate", "Securitate Cibernetică & Web", "Cine poate vedea o ciornă?",
+      "Ana își salvează o ciornă privată. Când se conectează, site-ul verifică cine este. Când cere o ciornă, serverul verifică și dacă acel cont are dreptul să o citească. Ascunderea unui buton în pagină este doar o alegere de interfață. Decizia de acces se ia pe server.",
+      "Ciornă privată: autor Ana\nAna își deschide ciorna → permis\nIon își deschide propriul cont și cere ciorna Anei → refuzat", "Ambele persoane au cont. Numai Ana este autoarea ciornei, iar regula din acest exemplu permite citirea exclusiv autorului.",
+      "Unde trebuie verificată permisiunea de citire: în buton sau pe server? Scrie locul.", ["server", "pe server"], "Gândește-te cine furnizează documentul.", "Serverul verifică permisiunea înainte să trimită documentul."),
+    firstLook("open-source", "Resurse & Proiecte Open-Source", "Citește un proiect înainte să îl pornești",
+      "Un depozit de cod grupează fișierele unui proiect și istoricul schimbărilor. Când îl deschizi prima dată, caută README pentru descriere și instrucțiuni. Fișierul LICENSE prezintă condițiile de utilizare, iar CONTRIBUTING explică de obicei cum poți propune schimbări.",
+      "README.md       Descriere și pornire\nLICENSE         Condiții de utilizare\nCONTRIBUTING.md Pași pentru contribuții", "Dacă primești o eroare la pornire, verifică mai întâi în README versiunea cerută și pașii de instalare.",
+      "Vrei să afli ce pași cere echipa înainte să propui o modificare. Ce fișier din exemplu deschizi?", ["CONTRIBUTING.md", "CONTRIBUTING"], "Caută documentul dedicat contribuțiilor.", "CONTRIBUTING.md este ghidul de contribuție al proiectului din exemplu.")
+  ];
+
   const languages = [
     {
       key: "en", track: "Engleză (A1–A2)", name: "engleză",
+      presentationNote: "My înseamnă „meu”, iar name înseamnă „nume”. Folosește My name is urmat de numele tău. Poți folosi și forma scurtă I’m Ana. La întrebarea despre vârstă răspunzi cu I am și numărul de ani.",
+      presentationCheck: ["Un coleg te întreabă How old are you? La ce se referă?", "Te întreabă ce vârstă ai. Pentru a afla numele ar întreba What’s your name?"],
       levels: ["1. A1 Începător", "1. A1 Începător", "2. A2 Elementar"],
       alphabet: ["J", "jay", "Y", "why", "Z", "zed"], letter: "J", spelling: "jay",
       numbers: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
@@ -301,6 +369,8 @@ const FOUNDATION_CURRICULUM = (() => {
     },
     {
       key: "fr", track: "Limba Franceză", name: "franceză",
+      presentationNote: "Je m’appelle introduce numele. Pentru vârstă, franceza folosește j’ai, adică „am”, urmat de număr și ans. Citește mai întâi întrebarea, apoi caută în răspuns fie un nume, fie un număr.",
+      presentationCheck: ["Cum completezi J’ai dix ___ pentru a spune că ai zece ani?", "Cuvântul este ans. Expresia completă este J’ai dix ans."],
       levels: ["1. Modulul A1–A2", "1. Modulul A1–A2", "1. Modulul A1–A2"],
       alphabet: ["J", "ji", "G", "gé", "Z", "zède"], letter: "G", spelling: "gé",
       numbers: ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"],
@@ -315,6 +385,8 @@ const FOUNDATION_CURRICULUM = (() => {
     },
     {
       key: "es", track: "Limba Spaniolă", name: "spaniolă",
+      presentationNote: "Me llamo introduce numele, iar tengo introduce vârsta. În întrebarea ¿Cuántos años tienes?, años înseamnă „ani”. Litera ñ face parte din cuvânt. În răspuns schimbi tienes în tengo pentru că vorbești despre tine.",
+      presentationCheck: ["La care întrebare răspunzi cu Tengo nueve años?", "La ¿Cuántos años tienes? Ai spus că ai nouă ani. La ¿Cómo te llamas? ai răspunde cu un nume."],
       levels: ["1. Modulul A1–A2", "1. Modulul A1–A2", "1. Modulul A1–A2"],
       alphabet: ["J", "jota", "Ñ", "eñe", "Z", "zeta"], letter: "Ñ", spelling: "eñe",
       numbers: ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"],
@@ -355,7 +427,7 @@ const FOUNDATION_CURRICULUM = (() => {
           `<p>Învață câte un cuvânt pe rând. ${lang.key === "en" ? "Citește cuvântul și spune-l cu voce tare." : "Repetă substantivul împreună cu articolul."}</p>` +
           table(title, [lang.name, "română"], rows), example, `Cum spui „${target}” în ${lang.name}?`, [answer], rows)),
       word("Propoziții de zi cu zi", 7, "introduce", "Spui cum te numești",
-        "<p>Începe cu o întrebare scurtă și răspunde cu o propoziție completă. Repetă apoi schimbând numele sau vârsta.</p>", lang.introduction[0],
+        `<p>${escape(lang.presentationNote)}</p><p>${escape(lang.presentationCheck[0])}</p><details><summary>Verifică explicația</summary><p>${escape(lang.presentationCheck[1])}</p></details>`, lang.introduction[0],
         `Tradu în ${lang.name} propoziția „${lang.introduction[1]}”`, lang.introduction[2], [], lang.levels[1]),
       word("Propoziții de zi cu zi", 8, "connect", "Legi două idei",
         "<p>Cu un cuvânt de legătură poți adăuga un lucru sau poți arăta rezultatul unei situații.</p>" +
@@ -365,5 +437,5 @@ const FOUNDATION_CURRICULUM = (() => {
   });
 
   return [...firstQueries, ...writes, ...reports, assetProject, ...cppStart, ...cppAdvanced, ...cppGraphics,
-    ...htmlStart, ...javaStart, ...pythonStart, ...languageLessons];
+    ...htmlStart, ...javaStart, ...pythonStart, ...introductions, ...languageLessons];
 })();

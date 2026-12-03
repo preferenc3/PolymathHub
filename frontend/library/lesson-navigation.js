@@ -1356,7 +1356,7 @@
     document.getElementById("lesson-practice-data").innerHTML = lesson.practiceData || "";
     document.getElementById("sql-lab-note").hidden = lesson.id !== "sql-1";
     document.getElementById("sql-lab-result").replaceChildren();
-    els.userAnswerInput.placeholder = isSql ? "Scrie SQL aici…" : lesson.language ? "Scrie răspunsul…" : "Scrie codul aici…";
+    els.userAnswerInput.placeholder = isSql ? "Scrie SQL aici…" : (lesson.language || lesson.shortAnswer) ? "Scrie răspunsul…" : "Scrie codul aici…";
     els.userAnswerInput.rows = lesson.id === "path-sql-it-project" ? 10 : 4;
     els.validationFeedback.textContent = "";
     els.hintDrawer.classList.add("hidden");

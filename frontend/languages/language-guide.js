@@ -46,7 +46,9 @@ export function mount(host, params, saved, save) {
       const vocab = stage === 0;
       prompt = vocab ? 'Ce înseamnă „' + lesson.word + '”?' : lesson.question;
       const choices = vocab ? [lesson.meaning, ...lesson.distractors] : lesson.choices;
-      activity = (vocab ? '' : audio + '<details><summary>Citește transcrierea</summary><p lang="' + code + '">' + lesson.phrase + '</p></details>') + '<div class="guide-choices">' + shuffled(choices).map(value => '<button type="button" class="guide-choice">' + value + '</button>').join('') + '</div>';
+      const reading = '<details class="guide-reading"><summary>Cum folosești replica</summary><p>' + lesson.context +
+        '</p><p lang="' + code + '">' + lesson.variation + '</p><p>' + lesson.variationMeaning + '</p></details>';
+      activity = (vocab ? reading : audio + '<details><summary>Citește transcrierea</summary><p lang="' + code + '">' + lesson.phrase + '</p></details>') + '<div class="guide-choices">' + shuffled(choices).map(value => '<button type="button" class="guide-choice">' + value + '</button>').join('') + '</div>';
     } else if (stage === 1) {
       prompt = 'Completează replica';
       activity = '<p class="guide-phrase" lang="' + code + '">' + lesson.grammar + '</p><form><label for="guide-answer">Cuvântul sau expresia lipsă</label><input id="guide-answer" lang="' + code + '" required maxlength="70" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">Verifică</button></form>';
