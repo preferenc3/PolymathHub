@@ -14,7 +14,16 @@
       "exercises": [
         "s1-all",
         "s1-columns"
-      ]
+      ],
+      "walkthrough": {
+        "title": "Cum citești fișa unui client",
+        "paragraphs": [
+          "Un magazin ține o listă de clienți în tabelul customers. Citește mai întâi antetele: id este numărul de identificare, name este numele, iar city este orașul. Dacă un rând conține 7, Ana, Bălți, citește-l ca pe o propoziție: «Clienta cu numărul 7 se numește Ana și locuiește în Bălți.»",
+          "SQL este limba în care ceri informații din baza de date. În exemplul de mai jos, pornește cu FROM customers ca să afli unde cauți. Întoarce-te apoi la SELECT *: steluța cere fiecare coloană. În laborator, apasă «Execută» și citește rezultatul în același fel ca tabelul de pornire."
+        ],
+        "question": "Într-un magazin sunt două cliente cu numele Ana. Dacă afișezi doar name, câte rânduri cu Ana vei vedea? Cum le poți deosebi?",
+        "answer": "Vei vedea două rânduri cu Ana. SELECT păstrează câte un rând pentru fiecare clientă. Afișează și id ca să vezi numărul unic al fiecăreia."
+      }
     },
     {
       "id": "l2",
@@ -30,7 +39,16 @@
       "exercises": [
         "s2-select",
         "s2-alias"
-      ]
+      ],
+      "walkthrough": {
+        "title": "Din lista de produse la eticheta de raft",
+        "paragraphs": [
+          "Pentru o etichetă de raft te interesează numele produsului și prețul. În products găsești și alte informații: stock este numărul de bucăți disponibile. Alege coloanele după întrebarea clientului: «Cât costă?» cere price, iar «Câte bucăți aveți?» cere stock.",
+          "Citește expresia name AS produs ca «afișează numele sub titlul produs». Dacă rezultatul are titlul potrivit, dar sub el apar cantități în loc de prețuri, verifică partea din stânga lui AS. Acolo alegi valorile."
+        ],
+        "question": "Un caiet are price = 20 și stock = 3. Ce antet și ce valoare apar pentru stock AS bucati?",
+        "answer": "Antetul este bucati, iar dedesubt apare 3. Pentru a vedea 20 sub antetul pret ai scrie price AS pret."
+      }
     },
     {
       "id": "l3",
@@ -46,7 +64,16 @@
       "exercises": [
         "s3-stock",
         "s3-orders"
-      ]
+      ],
+      "walkthrough": {
+        "title": "Verifică o condiție pe un singur produs",
+        "paragraphs": [
+          "Imaginează-ți că un cumpărător caută un produs disponibil care costă sub 50 de lei. Ia pe rând fiecare produs din tabelul de mai jos. Întreabă-te mai întâi dacă are cel puțin o bucată în stoc, apoi dacă prețul este sub 50. Păstrează rândul numai când răspunsul este «da» de ambele ori.",
+          "În interogarea din exemplu, stock și price decid ce rânduri trec filtrul, iar name decide ce vezi la sfârșit. Poți filtra după o coloană chiar dacă ea nu apare în rezultat. Pentru un text, de exemplu starea unei comenzi, condiția poate fi status = 'completed'."
+        ],
+        "question": "Un pix costă 10 lei și are stoc 0. O agendă costă 50 de lei și are stoc 2. Care trece filtrul stock > 0 AND price < 50?",
+        "answer": "Niciunul. Pixul cade la verificarea stocului, iar agenda cade exact la limita de preț. Dacă schimbi < în <=, agenda intră în rezultat."
+      }
     },
     {
       "id": "l4",
@@ -62,7 +89,16 @@
       "exercises": [
         "s4-price",
         "s4-limit"
-      ]
+      ],
+      "walkthrough": {
+        "title": "Cum alegi primele două produse",
+        "paragraphs": [
+          "Magazinerul vrea să vadă produsele cu cele mai multe bucăți pe raft. Imaginează-ți că scrii fiecare produs pe un bilețel. Așază bilețelele de la stocul cel mai mare la cel mai mic. Dacă două stocuri sunt egale, pune mai întâi produsul cu id mai mic. Abia acum ia primele două bilețele.",
+          "Acești pași se citesc în exemplu de la ORDER BY spre LIMIT. DESC stabilește direcția pentru stock, iar ASC pentru id. Schimbarea direcției pentru id afectează doar produsele care au același stoc."
+        ],
+        "question": "Ai trei produse: id 4 cu stoc 8, id 2 cu stoc 8 și id 9 cu stoc 3. Ce id-uri intră în primele două locuri în exemplul de mai jos și în ce ordine?",
+        "answer": "Mai întâi 2, apoi 4. Ambele au stocul maxim, 8, iar id crescător departajează egalitatea. Produsul 9 rămâne al treilea."
+      }
     },
     {
       "id": "l5",
@@ -79,7 +115,16 @@
       "exercises": [
         "s5-inner",
         "s5-left"
-      ]
+      ],
+      "walkthrough": {
+        "title": "Urmărește drumul unei comenzi",
+        "paragraphs": [
+          "Pe un bon apare numărul clientului, dar la raport vrei să vezi numele lui. Alege o comandă din orders și citește customer_id. Caută aceeași valoare în coloana id din customers. Acum poți scrie pe un singur rând numele găsit și starea comenzii.",
+          "În exemplu, c este o prescurtare pentru customers și o pentru orders. Punctul arată de unde vine informația: c.name înseamnă coloana name din customers. Repetă căutarea pentru fiecare comandă. Un client cu două comenzi va apărea de două ori."
+        ],
+        "question": "Ana are două comenzi și Ion încă nu are niciuna. Dacă pornești de la customers, câte rânduri obții cu INNER JOIN? Dar cu LEFT JOIN pe aceeași cheie?",
+        "answer": "Cu INNER JOIN obții două rânduri, câte unul pentru fiecare comandă a Anei. Cu LEFT JOIN obții trei. Pe rândul lui Ion, câmpurile comenzii conțin NULL, marcajul pentru o valoare absentă."
+      }
     },
     {
       "id": "l6",
@@ -96,7 +141,16 @@
       "exercises": [
         "s6-cities",
         "s6-status"
-      ]
+      ],
+      "walkthrough": {
+        "title": "De la bonuri la un raport pe client",
+        "paragraphs": [
+          "Pune bonurile fiecărui client într-un teanc separat. GROUP BY customer_id face exact această împărțire. Pentru fiecare teanc, COUNT(*) răspunde la «Câte bonuri sunt?», iar SUM(total) la «Câți lei însumează?». Rezultatul are un rând pentru fiecare teanc.",
+          "În exemplu, citește un rând din rezultat astfel: «Clientul cu acest customer_id are acest număr de comenzi». Un client fără bonuri nu poate forma un grup în orders. Dacă raportul trebuie să îl includă, pornește de la customers și folosește legătura LEFT JOIN din lecția precedentă."
+        ],
+        "question": "Clientul 3 are două bonuri de câte 40 de lei. Clientul 8 are un bon de 15 lei. Ce număr și ce sumă obții pentru fiecare dacă grupezi după customer_id?",
+        "answer": "Pentru clientul 3 obții 2 bonuri și 80 de lei. Pentru clientul 8 obții 1 bon și 15 lei. Două bonuri cu aceeași valoare sunt două cumpărături și contribuie amândouă la sumă."
+      }
     }
   ],
   "project": {

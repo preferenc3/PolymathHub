@@ -303,11 +303,19 @@
     }
     return dataTable(course.tables.customers.columns,data.customers.slice(0,4),'customers · un rând pentru fiecare client');
   }
+  function beginnerWalkthrough(guide) {
+    if (!guide) return '';
+    return `<section class="body-copy"><h2 class="example-label">${esc(guide.title)}</h2>
+      ${guide.paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}
+      <p><strong>Verifică dacă ai înțeles.</strong> ${esc(guide.question)}</p>
+      <details><summary>Vezi răspunsul explicat</summary><p>${esc(guide.answer)}</p></details>
+    </section>`;
+  }
   function sqlTheory(ex, variant) {
     const lesson=lessonFor(ex);
     if(!lesson.theory)return sqlPractice(ex,variant);
     const result=lesson.exampleResults?.[variant];
-    return `<article class="reader">${stageTabs(ex,'teorie',variant)}<h1>${esc(lesson.title)}</h1><div class="body-copy">${lesson.theory.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${theoryVisual(lesson,variant)}<h2 class="example-label">Un exemplu de interogare</h2><pre class="code-example">${esc(lesson.example)}</pre>${result?dataTable(result.columns,result.rows,'Rezultatul exemplului · setul '+(variant+1)):''}${lesson.exampleExplanation?`<p class="body-copy">${esc(lesson.exampleExplanation)}</p>`:''}${lesson.commonMistake?`<aside class="tip"><strong>De reținut.</strong> ${esc(lesson.commonMistake)}</aside>`:''}<div class="reader-next"><a class="primary" href="${sqlLink(ex.id,'practica',variant)}">Continuă la practică ${icon('arrow-right','icon-small')}</a></div><p class="lesson-progress">Lecția ${course.lessons.indexOf(lesson)+1} din 6</p></article>`;
+    return `<article class="reader">${stageTabs(ex,'teorie',variant)}<h1>${esc(lesson.title)}</h1><div class="body-copy">${lesson.theory.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${theoryVisual(lesson,variant)}${beginnerWalkthrough(lesson.walkthrough)}<h2 class="example-label">Un exemplu de interogare</h2><pre class="code-example">${esc(lesson.example)}</pre>${result?dataTable(result.columns,result.rows,'Rezultatul exemplului · setul '+(variant+1)):''}${lesson.exampleExplanation?`<p class="body-copy">${esc(lesson.exampleExplanation)}</p>`:''}${lesson.commonMistake?`<aside class="tip"><strong>De reținut.</strong> ${esc(lesson.commonMistake)}</aside>`:''}<div class="reader-next"><a class="primary" href="${sqlLink(ex.id,'practica',variant)}">Continuă la practică ${icon('arrow-right','icon-small')}</a></div><p class="lesson-progress">Lecția ${course.lessons.indexOf(lesson)+1} din 6</p></article>`;
   }
   function datasetBlock(name, variant, expanded = false) {
     const rows=course.datasets[variant][name], preview=expanded?rows:rows.slice(0,2);
