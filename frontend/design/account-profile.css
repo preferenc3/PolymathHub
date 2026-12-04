@@ -408,3 +408,8 @@ html:has(#notice-dialog[open]), body:has(#notice-dialog[open]) { overflow: hidde
 #account-dialog .banner-status { margin:.45rem 0 0; font-size:.85rem; color:var(--muted); }
 #account-dialog .banner-status:empty { margin:0; }
 @media (max-width: 530px) { #account-dialog .banner-picker { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+.catalog-visibility { margin-block:1.5rem .5rem; padding-block:1rem; border-block-start:1px solid var(--line, var(--border-color)); }
+.catalog-visibility summary { cursor:pointer; font-weight:650; }
+.catalog-visibility label { min-width:0; }
+.catalog-visibility select { max-width:100%; }

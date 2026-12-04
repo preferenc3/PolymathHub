@@ -76,120 +76,8 @@
     }
   });
 
-  let allLessons = Array.from(uniqueLessonsMap.values());
-
-  // Elimină vechile fragmente disparate pentru franceză, spaniolă și python în favoarea curriculumului canonic de capitole complete
-  const deprecatedLegacyIds = new Set([
-    "fr-a1-1", "fr-a1-2", "fr-a1-3", "fr-b1-1-ex1", "fr-b1-1-ex2", "fr-b1-1-ex3", "fr-b1-2-ex1", "fr-b1-2-ex2", "fr-c1-1-ex1",
-    "es-a1-1", "es-a1-2", "es-a1-3", "es-b1-1-ex1", "es-b1-1-ex2", "es-b1-2-ex1", "es-b1-2-ex2", "es-c1-1-ex1",
-    "py-core-1", "py-core-2", "py-core-3", "py-core-4"
-  ]);
-  allLessons = allLessons.filter(l => !deprecatedLegacyIds.has(l.id));
-
-  // Asigură că activeLessonId din localStorage nu punctează la o lecție eliminată / inexistentă
-  if (state.activeLessonId && !allLessons.some(l => l.id === state.activeLessonId)) {
-    const fallbackInTrack = allLessons.find(l => l.track === state.activeTrack);
-    state.activeLessonId = fallbackInTrack ? fallbackInTrack.id : (allLessons[0] ? allLessons[0].id : "sql-1");
-  }
-
-  // Normalizare structură discipline pentru o clasificare clară și intuitivă
-  allLessons.forEach(l => {
-    if (l.track === "JavaScript: DOM & Events") {
-      l.track = "JavaScript";
-      l.division = "Informatică și Programare";
-      if (!l.level || l.level.startsWith("1.")) {
-        l.level = "4. DOM & Evenimente Browser";
-      }
-    } else if (l.track && l.track.includes("C & C++")) {
-      l.track = "C & C++";
-      l.division = "Informatică și Programare";
-      if (l.level && l.level.includes("Mid-Level")) l.level = "3. Middle";
-      else if (l.level && l.level.includes("Senior Architect")) l.level = "5. Arhitect / Exemplar";
-      else if (l.level && l.level.includes("Senior /")) l.level = "4. Senior";
-    } else if (l.track && l.track.includes("C#")) {
-      l.track = "C#";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("Python")) {
-      l.track = "Python";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("DevOps")) {
-      l.track = "DevOps & Sisteme Linux";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("TypeScript")) {
-      l.track = "TypeScript & React";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("Algoritmi")) {
-      l.track = "Algoritmi & Structuri de Date";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("Rust")) {
-      l.track = "Rust & Sisteme Moderne";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("Go")) {
-      l.track = "Go & Sisteme Distribuite";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("Securitate")) {
-      l.track = "Securitate Cibernetică & Web";
-      l.division = "Informatică și Programare";
-    } else if (l.track && (l.track.includes("Inteligență") || l.track.includes("AI"))) {
-      l.track = "Inteligență Artificială & ML";
-      l.division = "Informatică și Programare";
-    } else if (l.track && (l.track.includes("Open-Source") || l.track.includes("Resurse"))) {
-      l.track = "Resurse & Proiecte Open-Source";
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("Franceză")) {
-      l.track = "Limba Franceză";
-      l.division = "Limbi Străine & Comunicare";
-      if (!l.level || l.level.includes("A1") || l.level.includes("A2") || l.level.startsWith("1.") || l.id.startsWith("fr-a1")) {
-        l.level = "1. Modulul A1–A2 (De la Zero: Pronume, Auxiliare & Conversație)";
-      } else if (l.level.includes("B1") || l.level.includes("B2") || l.level.startsWith("2.") || l.level.startsWith("3.") || l.id.startsWith("fr-b1")) {
-        l.level = "2. Modulul B1–B2 (Intermediar: Timpuri, Pronume & Gramatică)";
-      } else {
-        l.level = "3. Modulul C1–C2 (Avansat: Subjonctif, Idiomuri & Limbaj Formal)";
-      }
-    } else if (l.track && l.track.includes("Spaniolă")) {
-      l.track = "Limba Spaniolă";
-      l.division = "Limbi Străine & Comunicare";
-      if (!l.level || l.level.includes("A1") || l.level.includes("A2") || l.level.startsWith("1.") || l.id.startsWith("es-a1")) {
-        l.level = "1. Modulul A1–A2 (De la Zero: Pronume, Auxiliare & Conversație)";
-      } else if (l.level.includes("B1") || l.level.includes("B2") || l.level.startsWith("2.") || l.level.startsWith("3.") || l.id.startsWith("es-b1")) {
-        l.level = "2. Modulul B1–B2 (Intermediar: Timpuri, Pronume & Gramatică)";
-      } else {
-        l.level = "3. Modulul C1–C2 (Avansat: Subjonctif, Idiomuri & Limbaj Formal)";
-      }
-    } else if (l.track === "SQL" || l.track === "Java" || l.track === "JavaScript") {
-      l.division = "Informatică și Programare";
-    } else if (l.track && l.track.includes("Engleză")) {
-      l.division = "Limbi Străine & Comunicare";
-      if (l.track.includes("Familie") || l.id.startsWith("eng-fam") || l.id.startsWith("eng-h-")) {
-        l.track = "Engleză: Familie & Hobby";
-      } else if (l.id.startsWith("eng-a1") || l.id.startsWith("eng-a2") || l.id.startsWith("eng-a-") || (l.level && (l.level.includes("A1") || l.level.includes("A2")))) {
-        l.track = "Engleză (A1–A2)";
-        if (l.id.startsWith("eng-a1") || l.id.startsWith("eng-a-") || (l.level && l.level.includes("A1"))) l.level = "1. A1 Începător";
-        else l.level = "2. A2 Elementar";
-      } else if (
-        l.id.startsWith("eng-b1") || l.id.startsWith("eng-b2") || l.id.startsWith("eng-b-") ||
-        l.id === "eng-adv-1" || l.id === "eng-adv-2" || l.id === "eng-adv-3" ||
-        l.id === "eng-v1" || l.id === "eng-lexical-4" || l.id === "eng-lexical-12" ||
-        (l.level && (l.level.includes("B1") || l.level.includes("B2")))
-      ) {
-        l.track = "Engleză (B1–B2)";
-        if (l.id.startsWith("eng-b1") || l.id.startsWith("eng-b-") || l.id === "eng-adv-1" || (l.level && l.level.includes("B1"))) {
-          l.level = "1. B1 Intermediate";
-        } else {
-          l.level = "2. B2 Upper-Intermediate";
-        }
-      } else {
-        l.track = "Engleză (C1–C2)";
-        if (l.level && (l.level.includes("C2") || l.id.startsWith("eng-adv-14") || l.id.startsWith("eng-adv-15") || l.id.startsWith("eng-adv-16") || l.id.startsWith("eng-adv-17") || l.id.startsWith("eng-adv-18") || l.id === "eng-v6" || l.id === "eng-c-2")) {
-          l.level = "3. C2 Mastery";
-        } else if (l.level && (l.id.startsWith("eng-adv-9") || l.id.startsWith("eng-adv-10") || l.id.startsWith("eng-adv-11") || l.id.startsWith("eng-adv-12") || l.id.startsWith("eng-adv-13") || l.level.includes("C1+"))) {
-          l.level = "2. C1+ Professional";
-        } else {
-          l.level = "1. C1 Advanced";
-        }
-      }
-    }
-  });
+  const curriculum = normalizeCurriculum(Array.from(uniqueLessonsMap.values()));
+  let allLessons = curriculum;
 
   const lessonRequests = new Map();
   async function loadLessonContent(lessons) {
@@ -921,6 +809,8 @@
       const division = Object.keys(CATALOG_DIVISIONS).find(key => CATALOG_DIVISIONS[key] === currentDivisionFilter);
       if (division) query.set("division", division);
       else query.delete("division");
+      if (!division && currentDivisionFilter !== "ALL") query.set("disciplina", currentDivisionFilter);
+      else query.delete("disciplina");
     }
     const hash = `#${ROUTES[state.activeView]}${query.size ? "?" + query.toString() : ""}`;
     if (window.location.hash !== hash) window.history[mode === "replace" ? "replaceState" : "pushState"]({}, "", hash);
@@ -935,6 +825,11 @@
   function switchView(viewName, options = {}) {
     const target = Object.hasOwn(ROUTES, viewName) ? viewName : "home";
     const params = options.params || {};
+    if (target === "study" && params.lesson && curriculum.some(item => item.id === params.lesson) &&
+        !allLessons.some(item => item.id === params.lesson)) {
+      showToast("Lecția a fost retrasă din catalog.");
+      return switchView("catalog", {history: "replace"});
+    }
     if (params.lesson) {
       const lesson = allLessons.find(item => item.id === params.lesson);
       if (lesson) { state.activeLessonId = lesson.id; state.activeTrack = lesson.track; }
@@ -947,7 +842,7 @@
     document.getElementById("shell-menu-toggle")?.setAttribute("aria-expanded", "false");
     if (target === "catalog") {
       catalogTrack = getTracks().some(track => track.name === params.track) ? params.track : null;
-      currentDivisionFilter = CATALOG_DIVISIONS[params.division] || "ALL";
+      currentDivisionFilter = CATALOG_DIVISIONS[params.division] || params.disciplina || "ALL";
       document.querySelectorAll(".division-pill-btn").forEach(button =>
         button.classList.toggle("active", button.dataset.division === currentDivisionFilter));
       els.catalogSearchInput.value = "";
@@ -997,10 +892,31 @@
     const selected = Boolean(catalogTrack);
     document.getElementById("catalog-track-layout").hidden = !selected;
     document.getElementById("catalog-directory").hidden = selected;
-    for (const button of document.querySelectorAll("#catalog-division-pills button")) {
+    const filters = document.getElementById("catalog-division-pills");
+    const extra = window.PolymathCatalog?.domains() || [];
+    const names = [...new Set(extra.map(item => item.discipline))]
+      .filter(name => name !== "ALL" && !Object.values(CATALOG_DIVISIONS).includes(name));
+    for (const button of filters.querySelectorAll("[data-extra-discipline]")) {
+      if (!names.includes(button.dataset.division)) button.remove();
+    }
+    for (const name of names) {
+      if ([...filters.children].some(button => button.dataset.division === name)) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "division-pill-btn";
+      button.dataset.division = name;
+      button.dataset.extraDiscipline = "";
+      const count = document.createElement("span");
+      count.dataset.trackCount = "";
+      button.append(name + " ", count);
+      filters.insertBefore(button, document.getElementById("division-pill-favorites"));
+    }
+    for (const button of filters.querySelectorAll("button")) {
       const division = button.dataset.division;
       const count = button.querySelector("[data-track-count]");
-      if (count) count.textContent = division === "ALL" ? tracks.length : tracks.filter(track => track.division === division).length;
+      if (count) count.textContent = division === "ALL" ? tracks.length + extra.length :
+        tracks.filter(track => track.division === division).length + extra.filter(item => item.discipline === division).length;
+      button.classList.toggle("active", division === currentDivisionFilter);
       button.setAttribute("aria-pressed", String(division === currentDivisionFilter));
     }
     if (selected) {
@@ -1017,19 +933,26 @@
       return track.division === currentDivisionFilter;
     });
 
-    if (!visibleTracks.length) {
-      els.catalogDomainsGrid.textContent = "Nu ai teme salvate la favorite.";
-      return;
-    }
     const divisions = new Map();
     for (const track of visibleTracks) {
       if (!divisions.has(track.division)) divisions.set(track.division, []);
       divisions.get(track.division).push(track);
     }
+    if (currentDivisionFilter !== "FAVORITES") {
+      for (const item of extra) {
+        if (currentDivisionFilter !== "ALL" && currentDivisionFilter !== item.discipline) continue;
+        if (!divisions.has(item.discipline)) divisions.set(item.discipline, []);
+      }
+    }
+    if (!divisions.size) {
+      els.catalogDomainsGrid.textContent = currentDivisionFilter === "FAVORITES" ?
+        "Nu ai teme salvate la favorite." : "Nu sunt cursuri disponibile în această categorie.";
+    }
     for (const [division, entries] of divisions) {
       const section = document.createElement("section");
       const heading = document.createElement("h3");
-      heading.textContent = division === CATALOG_DIVISIONS.coding ? "Informatică și programare" : "Limbi și comunicare";
+      heading.textContent = ({[CATALOG_DIVISIONS.coding]: "Informatică și programare",
+        [CATALOG_DIVISIONS.languages]: "Limbi străine"})[division] || division;
       const list = document.createElement("ul");
       for (const track of entries.sort((a, b) => a.name.localeCompare(b.name, "ro"))) {
         const lessons = allLessons.filter(lesson => lesson.track === track.name);
@@ -1046,6 +969,15 @@
           </a>`;
         list.append(item);
       }
+      if (currentDivisionFilter !== "FAVORITES") {
+        for (const item of extra.filter(entry => entry.discipline === division)) {
+          const row = document.createElement("li");
+          row.innerHTML = `<a class="domain-card directory-row" href="${window.PolymathCatalog.link(item.id)}">
+            <span class="directory-subject"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.body)}</span></span>
+            <span class="directory-arrow" aria-hidden="true">→</span></a>`;
+          list.append(row);
+        }
+      }
       section.append(heading, list);
       els.catalogDomainsGrid.append(section);
     }
@@ -1058,6 +990,8 @@
   function renderTrackCatalog(tracks) {
     const conversations = document.getElementById("guided-conversations");
     const language = {"Engleză (A1–A2)":"en", "Limba Franceză":"fr", "Limba Spaniolă":"es"}[catalogTrack];
+    const sqlPath = document.getElementById("guided-sql");
+    sqlPath.hidden = catalogTrack !== "SQL";
     conversations.hidden = !language;
     if (language) conversations.href = "/#limbi?limba=" + language;
     const rail = document.getElementById("catalog-track-links");
@@ -2543,15 +2477,12 @@ console.log("Decodare payload token:", atob(token.split('.')[1]));`
       });
     }
 
-    // Filtre Diviziuni Catalog (Informatică vs Limbi Străine)
-    document.querySelectorAll(".division-pill-btn").forEach(pill => {
-      pill.addEventListener("click", () => {
-        document.querySelectorAll(".division-pill-btn").forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
-        currentDivisionFilter = pill.getAttribute("data-division") || "ALL";
-        renderCatalogView();
-        syncRoute();
-      });
+    document.getElementById("catalog-division-pills").addEventListener("click", event => {
+      const pill = event.target.closest("button[data-division]");
+      if (!pill) return;
+      currentDivisionFilter = pill.dataset.division;
+      renderCatalogView();
+      syncRoute();
     });
 
     // Filtre & Căutare în Catalog
@@ -2670,6 +2601,16 @@ console.log("Decodare payload token:", atob(token.split('.')[1]));`
     guestProgress: () => { try { return JSON.parse(localStorage.getItem("polymath_edtech_state_v2") || "null"); } catch { return null; } },
     selectTrack: name => openTrack(name)
   };
+  window.addEventListener("polymath:catalog-changed", () => {
+    const hidden = window.PolymathCatalog.hiddenKeys();
+    allLessons = curriculum.filter(lesson => !curriculumKeys(lesson).some(key => hidden.has(key)));
+    if (state.activeView === "study" && !allLessons.some(lesson => lesson.id === state.activeLessonId)) {
+      switchView("catalog", {history: "replace"});
+    } else if (state.activeView === "catalog") {
+      if (catalogTrack && !getTracks().some(track => track.name === catalogTrack)) catalogTrack = null;
+      renderCatalogView();
+    }
+  });
   window.addEventListener("storage", event => {
     if (event.key === "pm_learning_workspace_v1" && STORAGE_KEY === "polymath_edtech_state_v2") {
       renderStats();

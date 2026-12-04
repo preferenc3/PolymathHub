@@ -25,6 +25,7 @@ module.exports = new Map([
   ["language-practice.js", "frontend/languages/language-practice.js"],
   ["vocabulary.js", "frontend/languages/vocabulary.js"],
   ["domain-meter.js", "frontend/library/domain-progress.js"],
+  ["library-directory.js", "frontend/library/library-directory.js"],
   ["app.js", "frontend/library/lesson-navigation.js"],
   ["studio.js", "frontend/library/library-dashboard.js"],
   ["scroll-nav.js", "frontend/library/scroll-navigation.js"],

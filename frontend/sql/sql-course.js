@@ -163,7 +163,7 @@
     return `<section aria-labelledby="daily-title" class="daily-feature">
       <div class="feature-story">
         <p class="feature-kicker"><span>Domeniul zilei</span><b aria-hidden="true">/</b>${esc(pick.domain)}</p>
-        <h1 id="daily-title">${esc(pick.title)}</h1>
+        <h2 id="daily-title">${esc(pick.title)}</h2>
         <p class="feature-description">${esc(pick.detail)}</p>
         <a class="feature-action" href="/biblioteca.html#invata?lesson=${pick.lesson}">Deschide lecția <span aria-hidden="true">→</span></a>
       </div>
@@ -199,7 +199,7 @@
     const last = StudyOverview.last(owner);
     const resume = last ? `<section class="home-continuation"><div><p class="section-label">Ultima lecție</p><h2>${esc(last.title)}</h2></div>
       <a class="primary" href="${esc(last.href)}">Continuă lecția ${icon('arrow-right','icon-small')}</a></section>` : resumeCourse();
-    return `<div class="home">${resume}${dailyFeature()}
+    return `<div class="home"><section class="platform-intro"><div><h1>Învață în mai multe domenii</h1><p>PolymathHub reunește cursuri de informatică și limbi străine, cu lecții, exemple și exerciții cu feedback.</p></div><a class="primary" href="/biblioteca.html#exploreaza">Explorează catalogul ${icon('arrow-right','icon-small')}</a></section>${resume}${dailyFeature()}
       <div class="study-directory">
       <section class="home-explore" aria-labelledby="home-explore-title">
         <h2 id="home-explore-title">Ce vrei să exersezi?</h2>
@@ -218,7 +218,7 @@
   }
   function catalog(domain) {
     const showSQL = domain !== 'limbi', showFR = !['programare', 'sql'].includes(domain);
-    return `<div class="catalog"><p class="section-label">Alege următorul pas</p><h1>Cursurile tale</h1><a class="secondary" href="/biblioteca.html#exploreaza">Deschide catalogul complet</a><p class="page-intro">Începe cu o idee, înțelege-o și pune-o în practică. Poți reveni oricând.</p>
+    return `<div class="catalog"><a class="text-button" href="/biblioteca.html#exploreaza">← Catalogul PolymathHub</a><h1>${showSQL?"Traseul SQL":"Franceză, în context"}</h1>
       ${showSQL?`<section><div class="catalog-heading">${icon('code')}<h2>SQL</h2></div><h3>Bazele SQL</h3>${course.lessons.map(courseRow).join('')}<div class="project-intro"><h2>Un magazin. Trei rapoarte.</h2><p class="page-intro">Proiectul final leagă filtrarea, relațiile dintre tabele și totalurile.</p><a class="secondary" href="#proiect">Deschide proiectul · ${P.summary(state.sql).projectDone}/3 ${icon('arrow-right','icon-small')}</a></div></section>`:''}
       ${showSQL?`<section><div class="catalog-heading">${icon('code')}<h2>Laboratoare</h2></div><a class="course-row" href="/sql-university.html"><span class="row-copy"><h3>Laboratoarele 4 și 5</h3><p>Deschide tabelele și rezolvă exercițiile în terminalul SQLite.</p></span>${icon('arrow-right')}</a></section>`:''}
       ${showFR?`<section><div class="catalog-heading">${icon('translate')}<h2>Franceză, în context</h2></div><a class="course-row" href="${frLink('teorie')}"><span class="row-number">01</span><span class="row-copy"><h3>Au marché — La piață</h3><p>O conversație, pronunție și trei propoziții de completat.</p></span><span class="row-status">${L.summary(state.french).correct}/3 corecte</span>${icon('arrow-right')}</a></section>`:''}<div data-catalog-view="list" data-domain="${esc(domain)}"></div>${saveNote()}</div>`;
@@ -351,7 +351,8 @@
     $('learning-rail').hidden=!learning; $('outline-button').hidden=!learning;
     $('header-context').innerHTML=learning ? (view==='limba'?`<span>Franceză · Au marché</span>${icon('caret-right')}<strong>${stage==='practica'?'Vocabular și completare':stage==='exemple'?'Ascultă conversația':'Înțelege expresiile'}</strong>`:`<span>SQL de la zero</span>${icon('caret-right')}<strong>${esc(lessonFor(ex).title)}</strong>`) : '';
     for(const link of $('global-nav').querySelectorAll('a'))link.toggleAttribute('aria-current',false);
-    const active=$('global-nav').querySelector(`[href="#${['traseu','lectie','limba','proiect'].includes(view)?'cursuri':view}"]`);if(active)active.setAttribute('aria-current','page');
+    const active = $('global-nav').querySelector(['lectie','limba','limbi','proiect','cursuri','material'].includes(view) ?
+      '[href="/biblioteca.html#exploreaza"]' : `[href="#${view}"]`);if(active)active.setAttribute('aria-current','page');
     if(learning){$('learning-rail').innerHTML=rail(view==='limba'?'fr':'sql',ex,stage);$('mobile-outline').innerHTML=$('learning-rail').innerHTML;}
   }
   function render() {
@@ -359,6 +360,10 @@
     let [view,search='']=location.hash.slice(1).split('?');const params=new URLSearchParams(search);
     if (['exploreaza', 'invata', 'laborator', 'vocabular', 'realizari', 'teste'].includes(view)) {
       location.replace('/biblioteca.html' + location.hash);
+      return;
+    }
+    if (view === 'cursuri' && !params.get('domeniu')) {
+      location.replace('/biblioteca.html#exploreaza');
       return;
     }
     if(view==='traseu'){view='cursuri';params.set('domeniu','programare');}

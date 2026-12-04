@@ -252,7 +252,7 @@ try {
   for (const width of [1280, 375]) {
     await page.setViewport({width, height: 900});
     for (const [name, hash] of [
-      ['home', '#acasa'], ['catalog', '#cursuri'], ['sql-theory', '#lectie?ex=s5-inner&etapa=teorie'],
+      ['home', '#acasa'], ['sql-path', '#cursuri?domeniu=sql'], ['sql-theory', '#lectie?ex=s5-inner&etapa=teorie'],
       ['sql-practice', '#lectie?ex=p3&etapa=practica'], ['french', '#limba?etapa=practica'],
       ['review', '#greseli'], ['progress', '#progres'], ['project', '#proiect'],
     ]) {

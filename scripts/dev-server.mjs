@@ -15,13 +15,15 @@ const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 const media = /^assets\/(?:audio\/(?:fr|en|es)-[1-7]\.mp3|editorial\/[a-z]+(?:-[a-z]+)*\.webp|icons\/[a-z-]+\.svg)$/;
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
-  if (url.pathname === "/domain-index.json") {
+  if (["/domain-index.json", "/catalog-inventory.json"].includes(url.pathname)) {
     if (process.env.POLYMATH_SERVE_DIST === "1") {
-      const data = await fs.readFile(path.join(root, "dist/domain-index.json"), "utf8");
+      const data = await fs.readFile(path.join(root, "dist", url.pathname.slice(1)), "utf8");
       return send(res, 200, JSON.parse(data));
     }
     const library = await fs.readFile(path.join(root, publicFiles.get("biblioteca.html")), "utf8");
-    return send(res, 200, lessonGroups.domainIndex(lessonGroups.collect(root, library).groups));
+    const {groups, selected} = lessonGroups.collect(root, library);
+    return send(res, 200, url.pathname === "/domain-index.json" ?
+      lessonGroups.domainIndex(groups) : lessonGroups.catalogInventory(selected.values()));
   }
   if (url.pathname === "/api/catalog") return catalog(req, res);
   if (url.pathname === "/api/account") return account(req, res);

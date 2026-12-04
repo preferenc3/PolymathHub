@@ -30,4 +30,9 @@ function collect(root, library) {
 function domainIndex(groups) {
   return Object.fromEntries(Array.from(groups, ([track, entries]) => [track, entries.map(entry => entry.id)]));
 }
-module.exports = {sourceTags, collect, domainIndex};
+function catalogInventory(entries) {
+  const {normalizeCurriculum} = require("../frontend/library/library-directory.js");
+  return normalizeCurriculum([...entries].map(lesson => ({id:lesson.id,track:lesson.track,unit:lesson.unit,title:lesson.title,level:lesson.level})))
+    .map(({id,track,unit,title}) => ({id,track,unit,title}));
+}
+module.exports = {sourceTags, collect, domainIndex, catalogInventory};

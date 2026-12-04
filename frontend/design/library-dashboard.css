@@ -688,3 +688,5 @@ body.library-app[data-view] .brand-title span { color: var(--teal-dark); }
   background: var(--teal); color: var(--on-accent);
 }
 .library-app .domain-card-icon { font: 650 1.05rem/1 ui-monospace, monospace; }
+
+.directory-heading p { max-width:60ch; margin:.75rem 0 0; color:var(--text-secondary); line-height:1.55; }

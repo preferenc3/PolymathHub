@@ -150,8 +150,8 @@
   <main id="catalog-view" class="catalog-layout hidden">
     <div id="catalog-directory">
       <header class="directory-heading">
-        <h2>Domenii de studiu</h2>
-        <a class="catalog-labs-link" href="/sql-university.html">Laboratoare SQL <span aria-hidden="true">↗</span></a>
+        <div><h2>Catalogul PolymathHub</h2>
+        <p>Explorează domenii de studiu, de la programare și date la limbi străine. Alege un curs pentru a trece de la teorie la practică.</p></div>
       </header>
       <div class="directory-layout">
         <aside class="directory-filters" aria-label="Categorii">
@@ -163,11 +163,11 @@
       </button>
       <button class="division-pill-btn" data-division="Informatică și Programare">
         <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-        Programare <span data-track-count></span>
+        Informatică <span data-track-count></span>
       </button>
       <button class="division-pill-btn" data-division="Limbi Străine & Comunicare">
         <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-        Limbi și comunicare <span data-track-count></span>
+        Limbi străine <span data-track-count></span>
       </button>
       <button class="division-pill-btn" data-division="FAVORITES" id="division-pill-favorites">
         <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -188,6 +188,7 @@
         <div>
           <span class="chapter-level-tag" id="catalog-domain-subtitle">DOMENIUL SELECTAT</span>
           <h2 class="catalog-chapters-title" id="catalog-selected-domain-title">Teme</h2>
+          <a class="catalog-labs-link" id="guided-sql" href="/#cursuri?domeniu=sql" hidden>SQL de la zero →</a>
           <a class="studio-primary" id="guided-conversations" hidden>Conversații ghidate</a>
           <button type="button" id="resume-track" class="studio-primary">Începe studiul</button>
         </div>
@@ -571,6 +572,7 @@
   <script src="curriculum-tests.js"></script>
   <script src="sql-progress.js"></script><script src="language-practice.js"></script>
   <script src="study-overview.js"></script>
+  <script src="library-directory.js"></script>
   <script src="app.js"></script>
   <script src="studio.js"></script>
   <script src="sql-catalog.js"></script>
