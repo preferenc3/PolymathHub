@@ -21,9 +21,9 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, JSON.parse(data));
     }
     const library = await fs.readFile(path.join(root, publicFiles.get("biblioteca.html")), "utf8");
-    const {groups, selected} = lessonGroups.collect(root, library);
+    const {selected} = lessonGroups.collect(root, library);
     return send(res, 200, url.pathname === "/domain-index.json" ?
-      lessonGroups.domainIndex(groups) : lessonGroups.catalogInventory(selected.values()));
+      lessonGroups.domainIndex(selected.values()) : lessonGroups.catalogInventory(selected.values()));
   }
   if (url.pathname === "/api/catalog") return catalog(req, res);
   if (url.pathname === "/api/account") return account(req, res);

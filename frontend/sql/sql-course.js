@@ -53,9 +53,20 @@
     window.dispatchEvent(new Event('polymath:progress'));
     updateStatus();
   }
+  function updateDailyWork(change) {
+    if (owner) change(state.previous);
+    else {
+      try { StudyOverview.updateGuestLibrary(change); }
+      catch { toast('Progresul zilnic nu s-a putut salva în browser.'); }
+    }
+  }
   window.PolymathApp = {
     snapshot:()=>({state:snapshot()}),
     setTheme(theme) { state.previous = {...state.previous, theme}; persist(); },
+    setDailyTarget(target) {
+      updateDailyWork(progress=>{progress.preferences = {...progress.preferences,dailyTarget:target};});
+      persist();
+    },
     replaceProgress(raw, user) {
       generation++; owner = user; state = cleanWorkspace(raw, user); drafts.clear(); languageDraft = null;
       try { localStorage.setItem(key(owner), JSON.stringify(snapshot())); } catch {}
@@ -70,6 +81,11 @@
     replaceVocabulary:value=>{ vocabulary = value || {saved:[],learned:[],cache:[]}; }
   };
   function updateStatus() {
+    const dailySummary = document.querySelector('[data-daily-summary]');
+    if (dailySummary) {
+      const daily = StudyOverview.dailyGoal(owner ? state.previous : StudyOverview.guestLibrary());
+      dailySummary.textContent = daily.solved + '/' + daily.goal;
+    }
     for (const item of document.querySelectorAll('[data-review-count]')) item.textContent = totals().toReview;
     for (const item of document.querySelectorAll('[data-save-status]')) item.textContent = StudyOverview.accountNote();
     for (const item of document.querySelectorAll('[data-sql-lesson]')) {
@@ -243,12 +259,14 @@
     const t=totals();
     const points = (owner ? state.previous : StudyOverview.guestLibrary()).masteryPoints || {};
     const mastered = Object.values(points).filter(value => value > 0).length;
+    const daily = StudyOverview.dailyGoal(owner ? state.previous : StudyOverview.guestLibrary());
     return `<div class="progress-page"><h1>Progresul meu</h1>
       <div class="progress-summary">
         <div><strong>${overviewXp()}</strong><span>XP în total</span></div>
         <div><strong>${mastered}</strong><span>Lecții rezolvate în bibliotecă</span></div>
         <div><strong>${t.completed}/${t.total}</strong><span>Exerciții la Bazele SQL</span></div>
         <div><strong>${t.french.correct}/3</strong><span>Replici la piață · Franceză</span></div>
+        <div><strong data-daily-summary>${daily.solved}/${daily.goal}</strong><span>Rezolvate azi</span></div>
       </div>
       ${mastered ? '<section aria-labelledby="domain-summary-title"><h2 id="domain-summary-title">Lecții rezolvate pe domenii</h2><ul class="domain-summary" data-domain-summary></ul></section>' : ''}
       <p><a href="/sql-university.html">Laboratoare SQL</a> · ${StudyOverview.workshopCount()} exerciții rezolvate pe acest dispozitiv</p>
@@ -259,14 +277,13 @@
     const points = (owner ? state.previous : StudyOverview.guestLibrary()).masteryPoints || {};
     try {
       const index = await StudyOverview.domainIndex();
-      for (const [name, ids] of Object.entries(index)) {
-        const solved = ids.filter(id => points[id] > 0).length;
-        if (!solved) continue;
+      for (const course of StudyOverview.courseCounts(index, points).filter(item=>item.solved)) {
         const item = document.createElement('li');
         const link = document.createElement('a');
-        link.href = '/biblioteca.html#exploreaza?' + new URLSearchParams({track:name});
-        link.textContent = name;
-        item.append(link, ' · ' + solved + ' / ' + ids.length);
+        link.href = course.href;
+        link.textContent = course.name;
+        item.append(link, ' · ' + course.solved + ' / ' + course.total);
+        StudyOverview.courseBar(item, course.solved, course.total, 'Lecții rezolvate · ' + course.name);
         list.append(item);
       }
     } catch { list.innerHTML = '<li>Detaliile pe domenii sunt temporar indisponibile.</li>'; }
@@ -437,7 +454,9 @@
         const response=await fetch('/api/sql-lab',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({exerciseId:ex.id,query,variant}),signal:AbortSignal.timeout(10000)});
         if(!response.ok&&response.status!==400)throw new Error();const result=await response.json();if(token!==generation||owner!==user)return;
         if(typeof result.correct!=='boolean'&&typeof result.error!=='string')throw new Error();
-        hasExecuted=true;const before=P.summary(state.sql).xp;state.sql=P.attempt(state.sql,ex.id,query,result,variant);persist();
+        hasExecuted=true;const before=P.summary(state.sql).xp;state.sql=P.attempt(state.sql,ex.id,query,result,variant);
+        if (P.summary(state.sql).xp > before) updateDailyWork(StudyOverview.recordDailyWork);
+        persist();
         const heading=result.correct?'Rezolvare corectă. '+(P.summary(state.sql).xp>before?'+20 XP':'XP a fost deja acordat.'):response.status===400?'Interogarea nu a putut fi executată.':result.errorCode==='check-data'?'Corect pe aceste date. Mai verifică regula.':'Interogarea rulează, dar rezultatul trebuie ajustat.';
         feedback.className='feedback '+(result.correct?'success':'error');feedback.innerHTML=`<p><strong>${esc(heading)}</strong></p><p>${esc(result.correct?ex.explanation:result.error)}</p>`;
         if(!result.correct){const link=document.createElement('a');link.href='#greseli';link.textContent='Salvat în Greșelile mele';feedback.append(link);}
@@ -477,7 +496,9 @@
     for(const input of inputs)input.addEventListener('input',()=>{languageDraft=inputs.map(i=>i.value);input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid');const i=inputs.indexOf(input);$('answer-feedback-'+i).hidden=true;$('language-feedback').replaceChildren();$('language-feedback').className='';const practice=L.practiceStatus(state.french,languageDraft);$('language-count').textContent=practice.verified?practice.correct+'/3 răspunsuri corecte':'Răspunsuri modificate · apasă Verifică';$('language-meter').setAttribute('aria-valuenow',String(practice.correct));$('language-meter').firstElementChild.style.width=practice.correct/3*100+'%';});
     form.addEventListener('submit',event=>{
       event.preventDefault();if(window.PolymathAccount?.loading||window.PolymathAccount?.authenticating){toast('Așteaptă conectarea contului.');return;}
-      const before=L.summary(state.french).xp;state.french=L.attempt(state.french,inputs.map(i=>i.value));languageDraft=[...state.french.answers];persist();drawAnswers();
+      const before=L.summary(state.french).xp;state.french=L.attempt(state.french,inputs.map(i=>i.value));languageDraft=[...state.french.answers];
+      if (L.summary(state.french).xp > before) updateDailyWork(StudyOverview.recordDailyWork);
+      persist();drawAnswers();
       const feedback=$('language-feedback');feedback.className='feedback '+(state.french.passed?'success':'error');feedback.textContent=state.french.passed?(L.summary(state.french).xp>before?'Conversație completată corect. +20 XP.':'Conversație completată corect. XP a fost deja acordat.'):'Încercarea este salvată în Greșelile mele. Citește explicațiile și mai încearcă.';
     });
     $('language-hint').addEventListener('click',()=>{const hintsText=['După je voudrais folosești verbul la infinitiv. Caută în dialog verbul „a cumpăra”.','Întrebarea despre cantitate începe cu combien.','Pentru a întreba prețul, spui C’est combien ?'];if(hints===3)return;$('language-hints').hidden=false;const p=document.createElement('p');p.textContent=hintsText[hints++];$('language-hints').append(p);$('language-hint').textContent='Indiciu · '+hints+'/3';$('language-hint').disabled=hints===3;});

@@ -27,8 +27,10 @@ function collect(root, library) {
   }
   return {selected, groups};
 }
-function domainIndex(groups) {
-  return Object.fromEntries(Array.from(groups, ([track, entries]) => [track, entries.map(entry => entry.id)]));
+function domainIndex(lessons) {
+  const groups = Object.create(null);
+  for (const lesson of catalogInventory(lessons)) (groups[lesson.track] ||= []).push(lesson.id);
+  return groups;
 }
 function catalogInventory(entries) {
   const {normalizeCurriculum, sortLessonsCanonical} = require("../frontend/library/library-directory.js");

@@ -135,19 +135,53 @@ html:has(#account-dialog[open]), body:has(#account-dialog[open]) { overflow: hid
 #account-dialog .settings-admin-entry img { width: 18px; height: 18px; flex: none; }
 #account-dialog .dialog-close { min-width: 44px; min-height: 44px; }
 
-/* Clip the colored outline at a horizontal waterline, leaving its centre empty. */
+/* Daily objective around the edge, current course inside the dial. */
+:root {
+  --meter-ring-rest:#9a9c95;
+  --meter-dial-rest:#eef0eb;
+  --course-meter-fill:#b3642b;
+  --course-dial-fill:#efcfab;
+}
+html:is([data-theme="sunset-amber"],[data-theme="sepia-book"],[data-site-palette="clay"]) {
+  --course-meter-fill:#367650;
+  --course-dial-fill:#bfdcc6;
+}
+html[data-theme="cyber-dark"] {
+  --meter-ring-rest:#737a88;
+  --meter-dial-rest:#333844;
+  --course-meter-fill:#e2a56d;
+  --course-dial-fill:#705337;
+}
+html[data-theme="cyber-dark"][data-site-palette="clay"] {
+  --course-meter-fill:#8fbf9e;
+  --course-dial-fill:#355746;
+}
 .domain-meter {
-  position: relative; display: inline-grid; place-items: center;
-  flex: 0 0 44px; width: 44px; height: 44px; padding: 0;
-  border: 0; border-radius: 50%; background: transparent; color: var(--ink);
-  font: 650 .95rem/1 system-ui, sans-serif; cursor: pointer;
+  position:relative; display:inline-grid; place-items:center; isolation:isolate;
+  flex:0 0 44px; width:44px; height:44px; padding:0;
+  border:0; border-radius:50%; background:transparent; color:var(--ink);
+  font:750 .76rem/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; cursor:pointer;
 }
 .domain-meter::before, .domain-meter::after {
-  content: ""; position: absolute; inset: 3px; border: 4px solid var(--muted); border-radius: 50%; pointer-events: none;
+  content:""; position:absolute; border-radius:50%; pointer-events:none;
 }
-.library-app .domain-meter { order: 3; }
-.domain-meter::before { border-color: #858585; }
-.domain-meter::after { border-color: var(--teal); clip-path: inset(calc(100% - var(--meter-height, 0%)) 0 0); }
+.domain-meter::before {
+  inset:1px;
+  background:conic-gradient(var(--teal) var(--daily-progress,0%),var(--meter-ring-rest) 0);
+}
+.domain-meter::after {
+  inset:5px;
+  background:linear-gradient(to right,var(--course-dial-fill) var(--course-progress,0%),var(--meter-dial-rest) 0);
+}
+.domain-meter span { position:relative; z-index:1; }
+.domain-meter[data-wide="true"] { font-size:.61rem; }
+.domain-meter[data-complete="true"]::after { background:var(--teal-soft); }
+.domain-meter[data-complete="true"] span { font-size:1.13rem; }
+.library-app .domain-meter { order:3; }
+@media(forced-colors:active) {
+  .domain-meter { border:2px solid ButtonText; }
+  .domain-meter[data-complete="true"] { border-color:Highlight; }
+}
 /* Focus announces dialog titles to screen readers. Keyboard rings belong on controls. */
 dialog h2[tabindex="-1"]:focus { outline: none; }
 :is(#domain-meter, .inbox-trigger):focus:not(:focus-visible) { outline: none; }
@@ -157,6 +191,27 @@ dialog h2[tabindex="-1"]:focus { outline: none; }
 #domain-meter-dialog h2 { margin: 0 2rem 1rem 0; font: 700 1.6rem/1.2 Georgia, serif; }
 #domain-meter-dialog p { margin: .75rem 0; color: var(--muted); }
 #domain-meter-dialog a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-dark); }
+#domain-meter-dialog section + section { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line); }
+#domain-meter-dialog h3 { margin:0 0 .45rem; font:650 1.12rem/1.25 Georgia,serif; }
+.meter-today > strong { font-size:1.12rem; font-variant-numeric:tabular-nums; }
+.meter-today label { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; font-weight:650; }
+.meter-today select { min-height:44px; padding:.35rem .55rem; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:7px; }
+.meter-courses ul { list-style:none; margin:0; padding:0; }
+.meter-courses li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:.5rem; }
+.meter-courses li strong { font-size:.8rem; color:var(--muted); white-space:nowrap; }
+#domain-meter-dialog .meter-courses li a { min-height:38px; }
+.meter-courses .course-progress-bar { grid-column:1 / -1; margin-bottom:.3rem; }
+.course-progress-bar, .daily-progress-bar {
+  display:block; appearance:none; width:100%; height:7px; margin:.35rem 0 0;
+  color:var(--course-meter-fill); background:var(--meter-dial-rest); border:0; border-radius:8px; overflow:hidden;
+}
+.daily-progress-bar { color:var(--teal); }
+:is(.course-progress-bar,.daily-progress-bar)::-webkit-progress-bar { background:var(--meter-dial-rest); }
+:is(.course-progress-bar,.daily-progress-bar)::-webkit-progress-value { background:currentColor; border-radius:inherit; }
+:is(.course-progress-bar,.daily-progress-bar)::-moz-progress-bar { background:currentColor; border-radius:inherit; }
+.directory-progress .course-progress-bar { min-width:6rem; }
+.domain-summary .course-progress-bar { max-width:18rem; }
+.track-progress { display:grid; gap:.1rem; max-width:19rem; margin:.4rem 0 .65rem; color:var(--muted); font-size:.85rem; }
 .meter-activity { margin-top: .9rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .meter-activity h3 { margin: 0 0 .35rem; font: 650 1.15rem/1.3 Georgia, serif; }
 .meter-activity ul { list-style: none; margin: 0; padding: 0; }

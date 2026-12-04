@@ -29,7 +29,7 @@ const libraryPath = path.join(output, "biblioteca.html");
 const library = fs.readFileSync(libraryPath, "utf8");
 const {sourceTags, collect, domainIndex, catalogInventory} = require("./lesson-groups.cjs");
 const {selected, groups} = collect(root, library);
-fs.writeFileSync(path.join(output, "domain-index.json"), JSON.stringify(domainIndex(groups)));
+fs.writeFileSync(path.join(output, "domain-index.json"), JSON.stringify(domainIndex(selected.values())));
 fs.writeFileSync(path.join(output, "catalog-inventory.json"), JSON.stringify(catalogInventory(selected.values())));
 const paths = new Map();
 const contentDirectory = path.join(output, "lessons");

@@ -81,7 +81,8 @@ try {
   await page.goto(base, {waitUntil: 'networkidle0'});
   await ready();
   assert.equal((await snapshot()).xp, 0, 'New browser profile starts as a guest with no XP.');
-  assert.equal(await page.$eval('#domain-meter', el => el.textContent), '-');
+  assert.equal(await page.$eval('#domain-meter', el => el.textContent), '0/3');
+  assert.equal(await page.$eval('#domain-meter', el => el.style.getPropertyValue('--daily-progress')), '0%');
   await audit('desktop-home');
   await screenshot('desktop-home');
   // Reload starts the keyboard sequence at the beginning of the document.
@@ -157,6 +158,14 @@ try {
     }
     await page.waitForFunction(({id, prompt}) => new URLSearchParams(location.hash.split('?')[1]).get('ex') === id && !!document.querySelector('#sql-editor') && document.querySelector('.task-prompt')?.textContent === prompt, {}, ex);
     await runSQL(ex.reference, true, undefined, index === 0);
+    if (index === 0) {
+      assert.equal(await page.$eval('#domain-meter', el => el.textContent), '1/3');
+      assert.ok(await page.$eval('#domain-meter', el => Math.abs(parseFloat(el.style.getPropertyValue('--daily-progress')) - 100 / 3) < 0.01));
+    }
+    if (index === 2) {
+      assert.equal(await page.$eval('#domain-meter', el => el.textContent), '🔥');
+      assert.equal(await page.$eval('#domain-meter', el => el.style.getPropertyValue('--daily-progress')), '100%');
+    }
     assert.equal((await snapshot()).xp, (index + 1) * 20);
     if (index === 0) {
       await audit('desktop-sql-practice');

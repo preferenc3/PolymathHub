@@ -208,12 +208,7 @@
     return formatRomanianTypography(html);
   }
 
-  function toLocalDateKey(dateObj) {
-    const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const day = String(dateObj.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  }
+  function toLocalDateKey(date) { return StudyOverview.localDay(date); }
 
   function getTodayKey() {
     return toLocalDateKey(new Date());
@@ -374,23 +369,7 @@
 
   function recordAutonomousActivity(xpEarned, lesson, mode) {
     if (!claimExercise(lesson, mode)) return false;
-    const today = getTodayKey();
-    const yesterday = getYesterdayKey();
-
-    if (state.lastCompletionDate !== today) {
-      if (state.lastCompletionDate === yesterday) {
-        state.streak += 1;
-      } else {
-        state.streak = 1;
-      }
-      state.lastCompletionDate = today;
-    }
-
-    if (state.streak > state.longestStreak) {
-      state.longestStreak = state.streak;
-    }
-
-    state.dailyHistory[today] = (state.dailyHistory[today] || 0) + 1;
+    StudyOverview.recordDailyWork(state);
 
     const cfg = getMasteryConfig(lesson.level);
     const currentPts = state.masteryPoints[lesson.id] || 0;
@@ -967,6 +946,8 @@
             <span class="directory-progress">${practiced} / ${lessons.length} teme exersate</span>
             <span class="directory-arrow" aria-hidden="true">→</span>
           </a>`;
+        const progress = item.querySelector(".directory-progress");
+        StudyOverview.courseBar(progress, practiced, lessons.length, "Teme rezolvate · " + track.name);
         list.append(item);
       }
       if (currentDivisionFilter !== "FAVORITES") {
@@ -1010,6 +991,10 @@
     }
 
     const lessons = lessonsForTrack(catalogTrack);
+    const trackProgress = document.getElementById("catalog-track-progress");
+    const solved = lessons.filter(lesson=>state.masteryPoints[lesson.id] > 0).length;
+    trackProgress.textContent = solved + " din " + lessons.length + " lecții rezolvate";
+    StudyOverview.courseBar(trackProgress, solved, lessons.length, "Progres · " + catalogTrack);
     const favorites = currentDivisionFilter === "FAVORITES";
     const available = favorites ? lessons.filter(lesson => state.bookmarkedLessons?.includes(lesson.id)) : lessons;
     const next = available.find(lesson => !state.masteryPoints[lesson.id]) || available[0];
@@ -2578,6 +2563,12 @@ console.log("Decodare payload token:", atob(token.split('.')[1]));`
     snapshot: () => ({ state, lessons: allLessons, tracks: getTracks() }),
     toast: showToast,
     setTheme: applyTheme,
+    setDailyTarget(target) {
+      state.preferences = {...state.preferences,dailyTarget:target};
+      saveState();
+      renderStats();
+      if (state.activeView === "activity") renderActivityView();
+    },
     replaceProgress: (course, accountId) => {
       STORAGE_KEY = "polymath_edtech_state_v2" + (accountId ? ":" + accountId : "");
       state = { ...structuredClone(defaultState), ...(course || {}), user: structuredClone(defaultState.user) };
@@ -2600,6 +2591,15 @@ console.log("Decodare payload token:", atob(token.split('.')[1]));`
     }
   });
   window.addEventListener("storage", event => {
+    if (STORAGE_KEY === "polymath_edtech_state_v2" && event.key === STORAGE_KEY) {
+      const latest = StudyOverview.guestLibrary();
+      for (const field of ["streak","longestStreak","lastCompletionDate","dailyHistory"]) {
+        if (Object.hasOwn(latest,field)) state[field] = latest[field];
+      }
+      if (latest.preferences) state.preferences = {...state.preferences,...latest.preferences};
+      renderStats();
+      if (state.activeView === "activity") renderActivityView();
+    }
     if (event.key === "pm_learning_workspace_v1" && STORAGE_KEY === "polymath_edtech_state_v2") {
       renderStats();
       if (state.activeView === "leagues") renderLeaguesView();
