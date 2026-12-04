@@ -74,7 +74,7 @@ export function createAdminAccountsHandler({ env = process.env, fetcher = fetch 
       });
       if (accessOnly) return send(res, 200, { allowed: result?.allowed === true });
       if (result?.allowed !== true) throw new ApiError(403, "Panoul este disponibil doar administratorilor.");
-      return send(res, 200, result);
+      return send(res, 200, roleAction === "summary" ? {summary:result.summary} : result);
     } catch (error) {
       fail(res, error);
     }

@@ -146,12 +146,17 @@
     if (panel?.open && panel.querySelector("[data-session-status]")) open();
     if ($("account-sync")) $("account-sync").textContent = account.sync;
     if (panel?.open && account.user) {
-      const adminButton = panel.querySelector("[data-open-admin]");
-      if (adminButton) adminButton.hidden = !account.admin;
       for (const action of panel.querySelectorAll("[data-waits-for-progress]")) action.disabled = account.loading;
       const retry = panel.querySelector("[data-retry-account]");
       if (retry) retry.hidden = account.loading || (account.ready && !account.dirty);
     }
+    const adminLink = $("admin-shortcut");
+    if (adminLink) {
+      adminLink.hidden = !account.admin;
+      if (location.hash === "#administrare") adminLink.setAttribute("aria-current","page");
+      else adminLink.removeAttribute("aria-current");
+    }
+    syncAdminWorkspace();
     window.PolymathInbox?.sync(api, account);
     window.dispatchEvent(new Event("polymath:account"));
   }
@@ -270,8 +275,7 @@
       body = `<p class="profile-status" data-session-status role="status">${checking ? "Se verifică sesiunea…" : text(sessionError)}</p>
         ${checking ? "" : '<button type="button" class="studio-secondary" data-check-session>Reîncearcă</button>'}`;
     } else if (account.user) {
-      body = `<button type="button" class="admin-entry settings-admin-entry" data-open-admin aria-haspopup="dialog" ${account.admin ? "" : "hidden"}><img src="/assets/icons/caret-right.svg" alt="">Panou administrator</button>
-        <details class="settings-group" name="account-section" open><summary>Profil și avatar</summary>
+      body = `<details class="settings-group" name="account-section" open><summary>Profil și avatar</summary>
         <form class="auth-form settings-form" data-account-action="profile">
           ${avatarPicker(account.user)}
           <label>Nume afișat<input type="text" name="name" autocomplete="nickname" maxlength="60" required value="${text(account.user.name)}"></label>
@@ -314,6 +318,16 @@
     }
     element.innerHTML = profileShell(body, mode);
     if (colorsOpen) selectProfileTab($('profile-tab-colors'), false);
+    let adminLink = document.querySelector(".admin-shortcut");
+    if (!adminLink) {
+      adminLink = document.createElement("a");
+      adminLink.className = "admin-shortcut";
+      adminLink.href = "/#administrare";
+      adminLink.textContent = "Administrare";
+      $("account-control").before(adminLink);
+    }
+    adminLink.hidden = !account.admin;
+    syncAdminWorkspace();
     window.PolymathInbox?.sync(api, account);
     if (!element.open) element.showModal();
     (refocusColorsTab ? $('profile-tab-colors') : $('auth-title')).focus({preventScroll:true});
@@ -326,19 +340,50 @@
     return Number.isNaN(date.getTime()) ? "—" : adminDateFormat.format(date);
   }
 
-  function openAdmin() {
-    if (!account.admin || !account.user || account.loading || account.authenticating || $("admin-dialog")) return;
-    const userId = account.user.id;
-    const element = document.createElement("dialog");
-    element.id = "admin-dialog";
-    element.className = "auth-dialog admin-dialog";
-    element.setAttribute("aria-labelledby", "admin-title");
+  const adminSections = {overview:"Statistici",people:"Oameni",lesson:"Lecții",topic:"Teme",domain:"Domenii",lab:"Laboratoare",aspect:"Aspect"};
+  function syncAdminWorkspace() {
+    const shortcut = $("admin-shortcut");
+    if (shortcut) {
+      if (location.hash === "#administrare") shortcut.setAttribute("aria-current","page");
+      else shortcut.removeAttribute("aria-current");
+    }
+    const host = $("admin-workspace");
+    if (!host) return;
+    if (account.admin && account.user && !account.loading) {
+      if (host.dataset.owner === account.user.id) return;
+      host.dataset.owner = account.user.id;
+      mountAdmin(host, account.user.id);
+      return;
+    }
+    delete host.dataset.owner;
+    host.innerHTML = `<h1>Administrare</h1>${!account.checked || account.loading || account.authenticating
+      ? '<p role="status">Se verifică accesul…</p>' : account.user
+      ? '<p>Accesul este disponibil administratorilor.</p>'
+      : '<p>Intră în contul de administrator pentru a continua.</p><button class="primary" type="button" data-open-account>Intră în cont</button>'}`;
+  }
+  window.addEventListener("polymath:admin-workspace", syncAdminWorkspace);
+
+  function mountAdmin(element, userId) {
+    const isOpen = () => element.isConnected && account.admin && account.user?.id === userId;
     element.innerHTML = `
-      <button type="button" class="dialog-close" data-close-admin aria-label="Închide panoul">×</button>
-      <span class="eyebrow">POLYMATHHUB · ADMINISTRARE</span>
-      <h2 id="admin-title">Panou administrator</h2>
-      ${window.PolymathCatalog ? '<div class="admin-views" role="group" aria-label="Administrare"><button type="button" data-admin-view="accounts" aria-pressed="true">Utilizatori</button><button type="button" data-admin-view="content" aria-pressed="false">Conținut didactic</button></div><section data-content-editor hidden></section>' : ""}
-      <section data-admin-accounts>
+      <header class="admin-heading"><h1 id="admin-title">Administrare</h1><a href="/biblioteca.html#exploreaza">Deschide catalogul ↗</a></header>
+      <div class="admin-layout">
+      <nav class="admin-sections" aria-label="Secțiuni de administrare">
+        ${Object.entries(adminSections).map(([key,label])=>`<button type="button" data-admin-view="${key}">${label}</button>`).join("")}
+      </nav>
+      <div class="admin-main">
+      <section data-admin-overview>
+        <h2>Statistici</h2>
+        <div class="admin-metrics">
+          ${["people","domain","topic","lesson","lab"].map(key=>`<button type="button" data-admin-view="${key}" class="admin-metric"><span>${adminSections[key]}</span><strong data-metric="${key}">—</strong></button>`).join("")}
+        </div>
+        <p class="admin-stat-footnote">Conținutul include materialele din bibliotecă și pe cele salvate în editor, inclusiv ciornele.</p>
+        <p role="status" data-overview-status></p>
+        <button type="button" class="studio-secondary" data-retry-overview hidden>Reîncearcă</button>
+      </section>
+      <section data-content-editor hidden></section>
+      <section data-admin-accounts hidden>
+      <h2>Oameni</h2>
       <dl class="admin-summary" hidden>
         <div><dt>Conturi în total</dt><dd data-stat="total"></dd></div>
         <div><dt>Conectate în ultimele 7 zile</dt><dd data-stat="active_7d"></dd></div>
@@ -367,16 +412,62 @@
         <button type="button" class="studio-secondary" data-admin-prev>Anterior</button>
         <span data-admin-page></span>
         <button type="button" class="studio-secondary" data-admin-next>Următor</button>
-      </nav></section>`;
+      </nav></section></div></div>`;
     const select = selector => element.querySelector(selector);
-    for (const button of element.querySelectorAll("[data-admin-view]")) button.onclick = () => {
-      const content = button.dataset.adminView === "content";
-      select("[data-admin-accounts]").hidden = content;
-      const editor = select("[data-content-editor]");
-      editor.hidden = !content;
-      for (const tab of element.querySelectorAll("[data-admin-view]")) tab.setAttribute("aria-pressed", String(tab === button));
-      if (content && !editor.childElementCount) window.PolymathCatalog.edit(editor, api, userId);
-    };
+    const editor = select("[data-content-editor]");
+    const overview = select("[data-admin-overview]");
+    const accounts = select("[data-admin-accounts]");
+    const overviewStatus = select("[data-overview-status]");
+    const overviewRetry = select("[data-retry-overview]");
+    let activeSection = "overview";
+    let overviewRequest = 0;
+    async function loadOverview() {
+      const request = ++overviewRequest;
+      overviewRetry.hidden = true;
+      overviewStatus.textContent = "Se încarcă statisticile…";
+      try {
+        const values = await window.PolymathCatalog.statistics(api, userId);
+        if (!isOpen() || request !== overviewRequest) return;
+        for (const metric of overview.querySelectorAll("[data-metric]")) {
+          metric.textContent = Number(values[metric.dataset.metric]).toLocaleString("ro");
+        }
+        overviewStatus.textContent = `${values.active} conturi conectate în ultimele 7 zile · ${values.progress} cu progres salvat`;
+      } catch (error) {
+        if (!isOpen() || request !== overviewRequest) return;
+        overviewStatus.textContent = error.message;
+        overviewRetry.hidden = false;
+      }
+    }
+    overviewRetry.onclick = loadOverview;
+    function showSection(section) {
+      activeSection = section;
+      element.classList.remove("viewing-progress");
+      element.setAttribute("aria-labelledby", "admin-title");
+      overview.hidden = section !== "overview";
+      accounts.hidden = section !== "people";
+      editor.hidden = !overview.hidden || !accounts.hidden;
+      for (const tab of element.querySelectorAll(".admin-sections button")) {
+        if (tab.dataset.adminView === section) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+      }
+      if (section === "overview") return loadOverview();
+      if (section === "people") return loadAccounts(1);
+      const mount = document.createElement("div");
+      const heading = document.createElement("h2");
+      heading.textContent = adminSections[section];
+      editor.replaceChildren(heading,mount);
+      if (section === "aspect") window.PolymathCatalog.editAppearance(mount, api, userId);
+      else window.PolymathCatalog.edit(mount, api, userId, section);
+    }
+    for (const button of element.querySelectorAll("[data-admin-view]")) {
+      button.onclick = () => {
+        if (activeSection !== button.dataset.adminView) {
+          showSection(button.dataset.adminView);
+          const heading = element.querySelector(".admin-main > section:not([hidden]) > h2");
+          if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+        }
+      };
+    }
     const status = select("[data-admin-status]");
     const rows = select("tbody");
     const stats = select(".admin-summary");
@@ -403,7 +494,7 @@
       progressSelection++;
       progressPanel.hidden = true;
       const currentRequest = ++requestId;
-      const isCurrent = () => element.open && requestId === currentRequest && account.user?.id === userId;
+      const isCurrent = () => isOpen() && requestId === currentRequest && account.user?.id === userId;
       const params = new URLSearchParams({ page: requestedPage, q: query });
       status.textContent = "Se încarcă lista de conturi…";
       rows.replaceChildren();
@@ -444,7 +535,7 @@
       const target = trigger.dataset.inspect;
       const label = trigger.closest("tr").querySelector("th span").textContent;
       const selection = ++progressSelection;
-      const current = () => element.open && selection === progressSelection && account.user?.id === userId;
+      const current = () => isOpen() && selection === progressSelection && account.user?.id === userId;
       const request = payload => api("/api/admin-accounts?action=progress", {
         method: "POST", headers: { "X-Polymath-Account": userId }, body: JSON.stringify({ userId: target, ...payload })
       });
@@ -537,7 +628,7 @@
       }
     }
 
-    select("form").addEventListener("submit", event => {
+    select(".admin-search").addEventListener("submit", event => {
       event.preventDefault();
       query = select("#admin-search-input").value.trim();
       loadAccounts(1);
@@ -575,29 +666,19 @@
         await api("/api/admin-accounts?action=" + target.action, {
           method: "POST", headers: { "X-Polymath-Account": userId }, body: JSON.stringify({ userId: target.id })
         });
-        if (element.open) {
+        if (isOpen()) {
           select("#admin-search-input").focus();
           await loadAccounts(page, target.action === "revoke" ? "Rolul de administrator a fost retras." : "Rolul de administrator a fost acordat.");
         }
       } catch (error) {
-        if (element.open) status.textContent = error.message;
+        if (isOpen()) status.textContent = error.message;
       } finally {
         granting = grant.disabled = false;
       }
     });
     prev.addEventListener("click", () => loadAccounts(page - 1));
     next.addEventListener("click", () => loadAccounts(page + 1));
-    select("[data-close-admin]").addEventListener("click", () => element.close());
-    element.addEventListener("close", () => {
-      element.remove();
-      const profile = $("account-dialog");
-      if (!account.admin) profile?.querySelector("[data-open-admin]")?.remove();
-      (profile?.querySelector("[data-open-admin]") || profile?.querySelector("#auth-title"))?.focus();
-    });
-    document.body.appendChild(element);
-    element.showModal();
-    select("#admin-search-input").focus();
-    loadAccounts(1);
+    showSection("overview");
   }
   function clearAccountCache(userId) {
     for (const prefix of ["polymath_last_study:", "pm_learning_workspace_v1:", "pm_sql_practice_v1:", "polymath_edtech_state_v2:", "polymath_vocabulary_v1:", "polymath_pending_progress_v1:"]) {
@@ -762,7 +843,6 @@
     else if (button.dataset.directRecipient && account.admin) {
       window.PolymathInbox.open(api, account, button, "direct");
     }
-    else if (button.hasAttribute("data-open-admin")) openAdmin();
     else if (button.hasAttribute("data-close-account")) $("account-dialog").close();
     else if (button.dataset.authMode) open(button.dataset.authMode);
     else if (button.hasAttribute("data-retry-account") && account.user && !account.loading && !account.authenticating) {

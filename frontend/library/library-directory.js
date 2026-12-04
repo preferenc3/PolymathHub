@@ -108,10 +108,23 @@ function normalizeCurriculum(lessons) {
   return allLessons;
 }
 
-function curriculumKeys({id, track, unit}) {
+function curriculumKeys({id, track, unit, level}) {
   const keys = ["domain:" + track, "lesson:" + id];
-  if (unit) keys.push("topic:" + JSON.stringify([track, unit]));
+  keys.push("topic:" + JSON.stringify([track, unit || level || "Lecții"]));
   return keys;
 }
 
-if (typeof module !== "undefined") module.exports = {normalizeCurriculum, curriculumKeys};
+  function sortLessonsCanonical(a, b) {
+    const sequence = (a.order ?? 500) - (b.order ?? 500);
+    if (sequence) return sequence;
+    const lvlComp = (a.level || "").localeCompare(b.level || "");
+    if (lvlComp !== 0) return lvlComp;
+    const matchA = a.title ? a.title.match(/Capitolul\s+(\d+)/i) : null;
+    const matchB = b.title ? b.title.match(/Capitolul\s+(\d+)/i) : null;
+    const numA = matchA ? parseInt(matchA[1], 10) : 999;
+    const numB = matchB ? parseInt(matchB[1], 10) : 999;
+    if (numA !== numB) return numA - numB;
+    return (a.id || "").localeCompare(b.id || "");
+  }
+
+if (typeof module !== "undefined") module.exports = {normalizeCurriculum, curriculumKeys, sortLessonsCanonical};

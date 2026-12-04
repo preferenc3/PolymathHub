@@ -1068,21 +1068,9 @@
     els.catalogLevelFilter.value = optionExists ? currentVal : "ALL";
   }
 
-  function sortLessonsCanonical(a, b) {
-    const sequence = (a.order ?? 500) - (b.order ?? 500);
-    if (sequence) return sequence;
-    const lvlComp = (a.level || "").localeCompare(b.level || "");
-    if (lvlComp !== 0) return lvlComp;
-    const matchA = a.title ? a.title.match(/Capitolul\s+(\d+)/i) : null;
-    const matchB = b.title ? b.title.match(/Capitolul\s+(\d+)/i) : null;
-    const numA = matchA ? parseInt(matchA[1], 10) : 999;
-    const numB = matchB ? parseInt(matchB[1], 10) : 999;
-    if (numA !== numB) return numA - numB;
-    return (a.id || "").localeCompare(b.id || "");
-  }
-
   function lessonsForTrack(track) {
-    return allLessons.filter(lesson => lesson.track === track).sort(sortLessonsCanonical);
+    const lessons = allLessons.filter(lesson => lesson.track === track).sort(sortLessonsCanonical);
+    return window.PolymathCatalog?.ordered("order:builtin:" + track, lessons) || lessons;
   }
 
   function chapterGroups(lessons) {

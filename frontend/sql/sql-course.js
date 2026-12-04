@@ -167,7 +167,7 @@
         <p class="feature-description">${esc(pick.detail)}</p>
         <a class="feature-action" href="/biblioteca.html#invata?lesson=${pick.lesson}">Deschide lecția <span aria-hidden="true">→</span></a>
       </div>
-      <img class="feature-art" src="/assets/editorial/${pick.art}.webp" width="960" height="640" alt="" fetchpriority="high">
+      <img class="feature-art" data-original-src="/assets/editorial/${pick.art}.webp" src="${esc(window.PolymathCatalog.imageSource(window.PolymathCatalog.appearance()) || "/assets/editorial/" + pick.art + ".webp")}" width="960" height="640" alt="" fetchpriority="high">
     </section>`;
   }
 
@@ -221,7 +221,7 @@
     return `<div class="catalog"><a class="text-button" href="/biblioteca.html#exploreaza">← Catalogul PolymathHub</a><h1>${showSQL?"Traseul SQL":"Franceză, în context"}</h1>
       ${showSQL?`<section><div class="catalog-heading">${icon('code')}<h2>SQL</h2></div><h3>Bazele SQL</h3>${course.lessons.map(courseRow).join('')}<div class="project-intro"><h2>Un magazin. Trei rapoarte.</h2><p class="page-intro">Proiectul final leagă filtrarea, relațiile dintre tabele și totalurile.</p><a class="secondary" href="#proiect">Deschide proiectul · ${P.summary(state.sql).projectDone}/3 ${icon('arrow-right','icon-small')}</a></div></section>`:''}
       ${showSQL?`<section><div class="catalog-heading">${icon('code')}<h2>Laboratoare</h2></div><a class="course-row" href="/sql-university.html"><span class="row-copy"><h3>Laboratoarele 4 și 5</h3><p>Deschide tabelele și rezolvă exercițiile în terminalul SQLite.</p></span>${icon('arrow-right')}</a></section>`:''}
-      ${showFR?`<section><div class="catalog-heading">${icon('translate')}<h2>Franceză, în context</h2></div><a class="course-row" href="${frLink('teorie')}"><span class="row-number">01</span><span class="row-copy"><h3>Au marché — La piață</h3><p>O conversație, pronunție și trei propoziții de completat.</p></span><span class="row-status">${L.summary(state.french).correct}/3 corecte</span>${icon('arrow-right')}</a></section>`:''}<div data-catalog-view="list" data-domain="${esc(domain)}"></div>${saveNote()}</div>`;
+      ${showFR?`<section><div class="catalog-heading">${icon('translate')}<h2>Franceză, în context</h2></div><a class="course-row" href="${frLink('teorie')}"><span class="row-number">01</span><span class="row-copy"><h3>Au marché — La piață</h3><p>O conversație, pronunție și trei propoziții de completat.</p></span><span class="row-status">${L.summary(state.french).correct}/3 corecte</span>${icon('arrow-right')}</a></section>`:''}<div data-catalog-view="labs"></div><div data-catalog-view="list" data-domain="${esc(domain)}"></div>${saveNote()}</div>`;
   }
   function project() {
     const summary = P.summary(state.sql);
@@ -367,7 +367,7 @@
       return;
     }
     if(view==='traseu'){view='cursuri';params.set('domeniu','programare');}
-    if(!['acasa','cursuri','lectie','limba','limbi','proiect','greseli','progres','material'].includes(view))view='acasa';
+    if(!['acasa','cursuri','lectie','limba','limbi','proiect','greseli','progres','material','administrare'].includes(view))view='acasa';
     const ex=exercise(params.get('ex'))||exercise(P.resume(state.sql));
     let stage=['teorie','exemple','practica'].includes(params.get('etapa'))?params.get('etapa'):'practica';
     if(view==='lectie'&&(stage==='exemple'||!lessonFor(ex).theory))stage='practica';
@@ -377,7 +377,12 @@
     if (view === 'limba') StudyOverview.record('Au marché · La piață', '/' + frLink(stage));
     configureShell(view,ex,stage);
     const host=$('main-content');
-    if(view==='lectie') {
+    if (view === 'administrare') {
+      if (!$('admin-workspace')) {
+        host.innerHTML = '<section id="admin-workspace" class="admin-workspace"><h1>Administrare</h1><p role="status">Se verifică accesul…</p></section>';
+      }
+      window.dispatchEvent(new Event('polymath:admin-workspace'));
+    } else if(view==='lectie') {
       state.sql.activeExerciseId=ex.id;state.area='sql';state.stage=stage;
       host.innerHTML=stage==='teorie'?sqlTheory(ex,variant):sqlPractice(ex,variant);
       if(stage==='practica')wireSQL(ex,variant);persist();
@@ -411,7 +416,7 @@
     if (summary) showDomainSummary(summary);
     host.querySelectorAll('[data-catalog-view]').forEach(window.PolymathCatalog.renderView);
     host.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.filter;render();host.querySelector(`[data-filter="${filter}"]`)?.focus();}));
-    updateStatus();document.title=(view==='limbi'?'Conversații ghidate':view==='lectie'?lessonFor(ex).title:view==='limba'?'Au marché · Franceză':view==='greseli'?'Greșelile mele':view==='cursuri'?'Cursuri':'Jurnalul tău de studiu')+' · PolymathHub';
+    updateStatus();document.title=(view==='administrare'?'Administrare':view==='limbi'?'Conversații ghidate':view==='lectie'?lessonFor(ex).title:view==='limba'?'Au marché · Franceză':view==='greseli'?'Greșelile mele':view==='cursuri'?'Cursuri':'Jurnalul tău de studiu')+' · PolymathHub';
   }
   function wireSQL(ex,variant) {
     const editor=$('sql-editor'),button=$('run-sql'),feedback=$('sql-feedback');let hints=0,hasExecuted=false;
@@ -487,6 +492,13 @@
   $('outline-button').addEventListener('click',()=>$('course-dialog').showModal());
   document.addEventListener('click',event=>{if(event.target.closest('[data-close-dialog]'))event.target.closest('dialog').close();if(event.target.closest('dialog a[href^="#"]'))event.target.closest('dialog').close();});
   document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();$('main-content').focus();$('main-content').scrollIntoView();});
+  window.addEventListener('polymath:catalog-changed', () => {
+    if (!location.hash || location.hash === '#acasa') {
+      const image = document.querySelector('.feature-art');
+      const original = image?.getAttribute('data-original-src');
+      if (original) image.src = window.PolymathCatalog.imageSource(window.PolymathCatalog.appearance()) || original;
+    }
+  });
   window.addEventListener('hashchange',()=>{generation++;if('speechSynthesis' in window)window.speechSynthesis.cancel();render();$('main-content').focus({preventScroll:true});window.scrollTo(0,0);});
   async function load() {
     try {const response=await fetch('/api/sql-lab',{signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error();course=await response.json();if(course.lessons?.length!==6||course.exercises?.length!==15)throw new Error();render();}
