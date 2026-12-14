@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pregătire pentru evaluarea la Baze de date: 1FN, 2FN, 3FN, FNBC, anomalii, model EA și relațional, dependențe funcționale, graf și simulator de închidere X⁺.">
+  <title>Evaluări · Baze de date · PolymathHub</title>
+  <link rel="stylesheet" href="sql-course.css">
+  <link rel="stylesheet" href="profile.css">
+  <link rel="stylesheet" href="db-evaluation.css">
+</head>
+<body class="learning-app eval-app">
+  <a class="skip-link" href="#main-content">Sari la conținut</a>
+  <header class="app-header">
+    <button class="icon-button explore-toggle" id="explore-button" type="button" aria-label="Experimentează" aria-haspopup="dialog" aria-controls="explore-drawer">
+      <img src="assets/icons/list.svg" alt="">
+    </button>
+    <a class="wordmark" href="/" aria-label="PolymathHub — Acasă">Polymath<span>Hub</span></a>
+    <nav id="global-nav" aria-label="Navigație principală">
+      <a href="/evaluare-bd.html" aria-current="page">Evaluări BD</a>
+      <a href="/biblioteca.html#exploreaza?track=Baze+de+date+%C2%B7+1FN%E2%80%93FNBC">Lecții 1FN–FNBC</a>
+      <a href="/#cursuri">Cursuri</a>
+      <a href="/sql-university.html">Laboratoare SQL</a>
+      <a href="/aoc.html">Laborator AOC</a>
+    </nav>
+  </header>
+
+  <main class="eval-main" id="main-content" tabindex="-1">
+    <section class="eval-hero" aria-labelledby="eval-page-title">
+      <div class="eval-hero-copy">
+        <p class="section-label">BAZE DE DATE · PREGĂTIRE PENTRU EVALUARE</p>
+        <h1 id="eval-page-title">Normalizare 1FN–FNBC, EA și Dependențe</h1>
+        <p class="eval-lead">Învață pas cu pas pe telefon, verifică exemplele cu chei primare și străine, antrenează-te pe Varianta I din evaluare (60 p.) și rezolvă exerciții noi similare.</p>
+      </div>
+      <div class="eval-progress-card" id="eval-progress-summary" aria-live="polite">
+        <strong data-eval-mastered>0 / 10</strong>
+        <span>exerciții de evaluare stăpânite</span>
+        <a class="text-button" href="/biblioteca.html#exploreaza?track=Baze+de+date+%C2%B7+1FN%E2%80%93FNBC">Deschide lecțiile din catalog →</a>
+      </div>
+    </section>
+
+    <nav class="eval-tabs" id="eval-mode-tabs" aria-label="Moduri de pregătire">
+      <button type="button" data-mode="ghid" aria-pressed="true">1. Ghid 1FN–FNBC</button>
+      <button type="button" data-mode="evaluare" aria-pressed="false">2. Evaluarea nr. 1 (60 p.)</button>
+      <button type="button" data-mode="exercitii" aria-pressed="false">3. Exerciții noi</button>
+      <button type="button" data-mode="simulator" aria-pressed="false">4. Simulator X⁺ &amp; Chei</button>
+      <button type="button" data-mode="simulare" aria-pressed="false">5. Simulare test (60 p.)</button>
+    </nav>
+
+    <div id="eval-stage" class="eval-stage"></div>
+  </main>
+
+  <footer class="app-footer">
+    PolymathHub · Pregătire Baze de date · <a href="/">Înapoi la pagina principală</a>
+  </footer>
+
+  <div id="eval-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="sql-catalog.js"></script>
+  <script src="sql-explore.js"></script>
+  <script src="study-overview.js"></script>
+  <script src="db-normalization-engine.js"></script>
+  <script src="db-evaluation.js"></script>
+</body>
+</html>

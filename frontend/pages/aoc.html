@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laborator interactiv AOC (Arhitectura și Organizarea Calculatoarelor): bistabili SR/D/JK/T, contoare, porți logice, fire, puncte de ramificație, osciloscop digital și teste de examen.">
+  <title>Laborator AOC · Simulator Digital &amp; Osciloscop · PolymathHub</title>
+  <link rel="stylesheet" href="sql-course.css">
+  <link rel="stylesheet" href="profile.css">
+  <link rel="stylesheet" href="aoc.css">
+</head>
+<body class="learning-app aoc-app">
+  <a class="skip-link" href="#aoc-main">Sari la conținut</a>
+  <header class="app-header">
+    <button class="icon-button explore-toggle" id="explore-button" type="button" aria-label="Experimentează" aria-haspopup="dialog" aria-controls="explore-drawer">
+      <img src="assets/icons/list.svg" alt="">
+    </button>
+    <a class="wordmark" href="/" aria-label="PolymathHub — Acasă">Polymath<span>Hub</span></a>
+    <nav aria-label="Navigație principală">
+      <a href="/aoc.html" aria-current="page">Laborator AOC</a>
+      <a href="/sql-university.html">Laboratoare SQL</a>
+      <a href="/evaluare-bd.html">Evaluări BD</a>
+      <a href="/#cursuri">Cursuri</a>
+    </nav>
+  </header>
+
+  <main class="aoc-main" id="aoc-main" tabindex="-1">
+    <section class="aoc-masthead" aria-labelledby="aoc-title">
+      <div>
+        <p class="aoc-kicker">ARHITECTURA ȘI ORGANIZAREA CALCULATOARELOR</p>
+        <h1 id="aoc-title">Laborator Digital <span>AOC</span> &amp; Osciloscop</h1>
+        <p class="aoc-lead">Trage bistabili (SR, D, JK, T), contoare, porți logice, fire și puncte de ramificație pe placă, rulează circuitul și urmărește semnalele în timp real pe osciloscop.</p>
+      </div>
+      <div class="aoc-progress-pill" id="aoc-progress-badge" aria-live="polite">0/8 laboratoare · 0/20 grile</div>
+    </section>
+
+    <nav class="aoc-tabs" aria-label="Secțiuni AOC">
+      <button id="tab-workbench" type="button" aria-pressed="true">1. Banc de lucru &amp; Osciloscop</button>
+      <button id="tab-labs" type="button" aria-pressed="false">2. Laboratoare verificate (8)</button>
+      <button id="tab-exam" type="button" aria-pressed="false">3. Teste Examen AOC (20)</button>
+    </nav>
+
+    <!-- TAB 1: WORKBENCH + OSCILLOSCOPE -->
+    <section id="panel-workbench" class="aoc-panel" aria-label="Banc de lucru digital">
+      <div class="aoc-banner">
+        <div class="aoc-banner-copy">
+          <h2 id="workbench-banner-title"></h2>
+          <p id="workbench-banner-desc"></p>
+        </div>
+        <div class="aoc-banner-controls">
+          <label class="aoc-preset-label" for="preset-select">Șablon gata făcut
+            <select id="preset-select"></select>
+          </label>
+          <div id="workbench-lab-actions" class="aoc-lab-actions" hidden>
+            <button id="btn-verify-lab" type="button" class="primary">Verifică circuitul</button>
+            <button id="btn-lab-hint" type="button" class="secondary">Indiciu</button>
+            <button id="btn-lab-solution" type="button" class="secondary" hidden>Încarcă soluția</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="aoc-lab-hint" class="aoc-hint" hidden></p>
+      <p id="aoc-lab-feedback" class="aoc-feedback" role="status" aria-live="polite" hidden></p>
+
+      <div class="aoc-toolbar" role="toolbar" aria-label="Control simulare și unelte">
+        <div class="toolbar-group">
+          <button id="btn-run" type="button" class="primary" aria-pressed="false">▶ Rulează</button>
+          <button id="btn-step" type="button" class="secondary">⏭ Pas +1 tact</button>
+          <button id="btn-reset" type="button" class="secondary">↺ Reset</button>
+          <label class="speed-control" for="speed-slider">
+            <span>Ceas</span>
+            <input id="speed-slider" type="range" min="0.5" max="8" step="0.5" value="2">
+            <strong id="speed-label">2.0 Hz</strong>
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <button id="tool-select" type="button" class="secondary" aria-pressed="true">↖ Select / Mută</button>
+          <button id="tool-wire" type="button" class="secondary" aria-pressed="false">〰 Fir</button>
+          <button id="tool-delete" type="button" class="secondary" aria-pressed="false">✕ Scoate</button>
+          <button id="btn-undo" type="button" class="secondary" disabled>↩ Undo</button>
+          <button id="btn-clear-board" type="button" class="secondary">Curăță placa</button>
+        </div>
+      </div>
+
+      <div class="aoc-workbench-grid">
+        <aside class="aoc-sidebar" aria-label="Bibliotecă piese">
+          <div class="sidebar-head">
+            <h2>Piese &amp; Module</h2>
+            <small>Apasă sau trage pe placă</small>
+          </div>
+          <div id="aoc-palette" class="aoc-palette"></div>
+        </aside>
+
+        <div class="aoc-stage-col">
+          <div class="aoc-inspector" id="aoc-inspector"></div>
+
+          <div class="aoc-canvas-frame">
+            <canvas id="aoc-board" width="920" height="440" aria-label="Placă de circuit digital interactivă"></canvas>
+          </div>
+          <p class="aoc-shortcuts">
+            <strong>Sfaturi rapide:</strong> Apasă pe un pin și trage (sau apasă alt pin) ca să legi un fir · Apasă pe un comutator <code>IN</code> ca să schimbi <code>0 ↔ 1</code> · Dublu-click pe un fir adaugă un punct de ramificație (<code>•</code>) · <code>Space</code> = Rulează/Pauză · <code>Delete</code> = Scoate piesa/firul.
+          </p>
+
+          <section class="aoc-scope-card" aria-label="Osciloscop digital">
+            <header class="aoc-scope-head">
+              <div>
+                <h3>Osciloscop Digital (Analizor Logic)</h3>
+                <span>Trasează automat ceasul (CLK) și toate sondele (OSC). Plimbă cursorul pe unde pentru a citi stările la orice tact.</span>
+              </div>
+              <div class="aoc-scope-actions">
+                <button id="btn-zoom-scope" type="button" class="secondary small-btn">Zoom 2×</button>
+                <button id="btn-clear-scope" type="button" class="secondary small-btn">Curăță unda</button>
+              </div>
+            </header>
+            <div class="aoc-scope-wrap" tabindex="0" role="region" aria-label="Forme de undă osciloscop">
+              <canvas id="aoc-scope" width="920" height="190" aria-label="Diagramă temporală osciloscop"></canvas>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GUIDED LABS -->
+    <section id="panel-labs" class="aoc-panel" aria-label="Laboratoare verificate" hidden>
+      <div class="aoc-section-intro">
+        <h2>Laboratoare practice cu verificare automată</h2>
+        <p>Alege un laborator, construiește circuitul pe bancul de lucru (intrările și sondele sunt deja fixate pe placă), testează-l în osciloscop și apasă <strong>Verifică circuitul</strong>.</p>
+      </div>
+      <div id="aoc-labs-grid" class="aoc-labs-grid"></div>
+    </section>
+
+    <!-- TAB 3: EXAM QUIZ -->
+    <section id="panel-exam" class="aoc-panel" aria-label="Teste examen AOC" hidden>
+      <div class="aoc-section-intro">
+        <h2>Teste de Examen AOC (Bistabili, Contoare, Porți, C2, IEEE 754, Cache)</h2>
+        <p>Exersează cu explicații instant sau pornește o simulare cronometrată de 12 întrebări aleatorii.</p>
+      </div>
+      <div id="aoc-quiz-stage"></div>
+    </section>
+  </main>
+
+  <script src="sql-catalog.js"></script>
+  <script src="sql-explore.js"></script>
+  <script src="study-overview.js"></script>
+  <script src="aoc-engine.js"></script>
+  <script src="aoc-presets-and-labs.js"></script>
+  <script src="aoc-workbench.js"></script>
+</body>
+</html>

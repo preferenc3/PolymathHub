@@ -1,6 +1,10 @@
 (() => {
   const destinations = [
-    {title: 'Laboratoare', detail: 'Lucrări practice SQL · Lab 4 și 5', href: '/sql-university.html', icon: 'code'},
+    {title: 'Laborator Digital AOC', detail: 'Bistabili, contoare, fire, osciloscop și teste', href: '/aoc.html', icon: 'code'},
+    {title: 'Evaluări · Baze de date', detail: '1FN, 2FN, 3FN, FNBC, EA și dependențe', href: '/evaluare-bd.html', icon: 'file-text'},
+    {title: 'Lecții 1FN–FNBC', detail: 'Capitol complet cu exemple și grile', href: '/biblioteca.html#exploreaza?track=Baze+de+date+%C2%B7+1FN%E2%80%93FNBC', icon: 'book-open'},
+    {title: 'Laboratoare SQL', detail: 'Exersare Lab 4–5 și Examene SQL', href: '/sql-university.html', icon: 'code'},
+    {title: 'Examene SQL · Interogări și Indecși', detail: '72 sarcini noi + verificare EXPLAIN QUERY PLAN', href: '/sql-university.html?mod=exams', icon: 'check'},
     {title: 'Limbi străine', detail: 'Engleză, franceză și spaniolă', href: '/#limbi', icon: 'translate'},
     {title: 'Toate domeniile', detail: 'Catalogul de lecții', href: '/biblioteca.html#exploreaza', icon: 'book-open'},
     {title: 'Teste pe domenii', detail: '5 întrebări cu rezultat și explicații', href: '/biblioteca.html#teste', icon: 'file-text'},

@@ -35,14 +35,14 @@
   const visitKey = owner => 'polymath_last_study:' + (owner || 'guest');
   function validVisit(visit) {
     return typeof visit?.title === 'string' && visit.title.length > 0 && typeof visit.href === 'string' &&
-      /^(?:\/biblioteca\.html#invata\?lesson=|\/#(?:lectie|limba|limbi)\?|\/sql-university\.html\?)/.test(visit.href);
+      /^(?:\/biblioteca\.html#invata\?lesson=|\/#(?:lectie|limba|limbi)\?|\/sql-university\.html\?|\/evaluare-bd\.html(?:\?.*)?$|\/aoc\.html(?:\?.*)?$)/.test(visit.href);
   }
   let pending;
   function record(title, href, owner) {
     pending = {title, href};
     if (owner !== undefined) return flush(owner);
     const account = window.PolymathAccount;
-    if (account?.checked && !account.loading && !account.authenticating) flush(account.user?.id || null);
+    if (!account || (account.checked && !account.loading && !account.authenticating)) flush(account?.user?.id || null);
   }
   function flush(owner) {
     if (!validVisit(pending)) return;

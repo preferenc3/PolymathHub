@@ -26,18 +26,46 @@
     if (Array.isArray(stored)) stored.forEach(id => completed.add(id));
   } catch {}
 
-  const consoleExercise = {id: '5-console', title: 'Consolă liberă',
-    prompt: 'Experimentează pe o copie a bazei Companie. Pentru mai mulți pași, scrie comenzile împreună și rulează scriptul complet.'};
+  const CONSOLE_EXERCISES = {
+    '5-console': {
+      id: '5-console',
+      title: 'Consolă liberă · Companie',
+      prompt: 'Experimentează pe o copie a bazei Companie (Lab 4–5). Pentru mai mulți pași, scrie comenzile împreună și rulează scriptul complet.',
+    },
+    'shop-console': {
+      id: 'shop-console',
+      title: 'Consolă liberă · Magazin Online + Indecși',
+      prompt: 'Experimentează pe baza Magazin Online cu 16 indecși predefiniți. La fiecare rulare vezi și planul de execuție (EXPLAIN QUERY PLAN).',
+    },
+  };
+  const LABS_BY_MODE = {
+    exercises: [
+      {value: '4', label: 'Lab 4 · Exersare — Structură și modificări'},
+      {value: '5', label: 'Lab 5 · Exersare — Interogări'},
+    ],
+    exams: [
+      {value: 'e4', label: 'Examen Lab 4 · Structură, DML și Indexi'},
+      {value: 'e5', label: 'Examen Lab 5 · Interogări Magazin Online'},
+      {value: 'e6', label: 'Examen Lab 6 · Indecși și Multi-Index'},
+    ],
+  };
   const testIds = ['4-8.1', '5-18', '5-36', '5-59', '5-71'];
   const testResults = new Map();
   let mode = 'exercises';
-  let lastExercise = '4-1';
+  let lastPracticeExercise = '4-1';
+  let lastExamExercise = 'e5-1';
+  let activeConsoleId = '5-console';
   let catalog = [];
   let active;
   let revision = 0;
   const input = $('terminal-input');
   const lab = $('lab-select');
   const exercise = $('exercise-select');
+  const consoleDb = $('console-db-select');
+
+  const labOf = id => id.split('-')[0];
+  const taskNumber = id => id.slice(id.indexOf('-') + 1);
+  const isShortInput = item => Boolean(item?.choice || item?.short_answer);
 
   const picker = $('picker-toggle');
   picker.onclick = () => picker.setAttribute('aria-expanded', String(picker.getAttribute('aria-expanded') !== 'true'));
@@ -76,14 +104,38 @@
   }
 
   function exercisesInLab() {
-    if (mode === 'test') return testIds.map(id => catalog.find(item => item.id === id));
-    return catalog.filter(item => item.id.startsWith(lab.value + '-'));
+    if (mode === 'test') return testIds.map(id => catalog.find(item => item.id === id)).filter(Boolean);
+    return catalog.filter(item => labOf(item.id) === lab.value);
   }
 
   function optionLabel(item) {
     if (mode === 'console') return item.title;
-    if (mode === 'test') return 'Lab ' + item.id[0] + ' · ' + item.id.slice(2) + '. ' + item.title;
-    return item.id.slice(2) + '. ' + item.title + (completed.has(item.id) ? ' ✓' : '');
+    if (mode === 'test') return 'Lab ' + labOf(item.id) + ' · ' + taskNumber(item.id) + '. ' + item.title;
+    return taskNumber(item.id) + '. ' + item.title + (completed.has(item.id) ? ' ✓' : '');
+  }
+
+  function populateLabs(selectedLab) {
+    const entries = LABS_BY_MODE[mode] || LABS_BY_MODE.exercises;
+    lab.replaceChildren();
+    for (const entry of entries) {
+      const count = catalog.filter(item => labOf(item.id) === entry.value).length;
+      lab.append(new Option(`${entry.label} (${count})`, entry.value));
+    }
+    if (selectedLab && entries.some(entry => entry.value === selectedLab)) lab.value = selectedLab;
+    else lab.value = entries[0].value;
+  }
+
+  function updateProgressSummary() {
+    const el = $('lab-progress-summary');
+    if (!el) return;
+    if (mode === 'console' || mode === 'test') {
+      el.textContent = '';
+      return;
+    }
+    const list = exercisesInLab();
+    const solved = list.filter(item => completed.has(item.id)).length;
+    const prefix = mode === 'exams' ? 'Examen' : 'Exersare';
+    el.textContent = `${prefix} · ${solved} / ${list.length} rezolvate`;
   }
 
   const taskList = $('lab-task-list');
@@ -132,45 +184,97 @@
     if (button) showExercise(button.dataset.labTask, true);
   });
 
+  function drawPlan(plan, indexesUsed) {
+    const host = $('university-plan');
+    if (!host) return;
+    host.replaceChildren();
+    if (!Array.isArray(plan) || !plan.length) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    const head = node('div');
+    head.className = 'query-plan-head';
+    head.append(node('h3', 'Plan de execuție (EXPLAIN QUERY PLAN)'));
+    const badges = node('div');
+    badges.className = 'query-plan-badges';
+    if (Array.isArray(indexesUsed) && indexesUsed.length) {
+      const countBadge = node('span', `${indexesUsed.length} ${indexesUsed.length === 1 ? 'index folosit' : 'indecși folosiți'}`);
+      countBadge.className = 'query-plan-badge';
+      badges.append(countBadge);
+      for (const idx of indexesUsed) {
+        const badge = node('span', idx);
+        badge.className = 'query-plan-badge';
+        badges.append(badge);
+      }
+    }
+    head.append(badges);
+    const list = node('ul');
+    list.className = 'query-plan-list';
+    for (const line of plan) {
+      const item = node('li', line);
+      if (/USING (?:COVERING )?INDEX|MULTI-INDEX OR|USING INTEGER PRIMARY KEY/i.test(line)) {
+        item.className = 'plan-good';
+      } else if (/^SCAN |USE TEMP B-TREE/i.test(line)) {
+        item.className = 'plan-warn';
+      }
+      list.append(item);
+    }
+    host.append(head, list);
+  }
+
   function showExercise(id, focus = false) {
-    active = mode === 'console' ? consoleExercise : catalog.find(item => item.id === id);
-    if (mode === 'exercises') lastExercise = id;
+    active = mode === 'console' ? (CONSOLE_EXERCISES[id] || CONSOLE_EXERCISES['5-console']) : catalog.find(item => item.id === id);
+    if (mode === 'exercises') lastPracticeExercise = id;
+    else if (mode === 'exams') lastExamExercise = id;
+    else if (mode === 'console') activeConsoleId = active.id;
     revision++;
-    exercise.value = id;
-    updateTaskSelection(id);
+    if (mode !== 'console') {
+      exercise.value = id;
+      updateTaskSelection(id);
+      updateProgressSummary();
+    }
     const url = new URL(location.href);
-    url.searchParams.set('ex', id);
+    url.searchParams.set('ex', active.id);
     if (mode === 'exercises') url.searchParams.delete('mod');
     else url.searchParams.set('mod', mode);
     history.replaceState(null, '', url);
     rememberExercise();
     $('exercise-title').textContent = optionLabel(active).replace(/ ✓$/, '');
     $('exercise-prompt').textContent = active.prompt;
-    input.value = drafts.get(mode + ':' + id) || '';
-    input.placeholder = active.choice ? 'Scrie DA sau NU…' : 'Scrie comanda SQL aici…';
+    input.value = drafts.get(mode + ':' + active.id) || '';
+    input.placeholder = active.choice
+      ? 'Scrie DA sau NU…'
+      : active.short_answer
+        ? 'Scrie răspunsul exact (ex: 27)…'
+        : 'Scrie comanda SQL aici…';
     $('terminal-panel').hidden = false;
     const schema = $('terminal-schema');
     schema.open = window.matchMedia('(min-width: 1060px)').matches;
-    loadSchema(id);
+    loadSchema(active.id);
     $('university-hint').hidden = true;
-    $('university-hint').textContent = active.hint;
+    $('university-hint').textContent = active.hint || '';
     $('show-hint').setAttribute('aria-expanded', 'false');
     $('university-solution').hidden = true;
-    $('show-solution').hidden = mode !== 'exercises' || !attempts.has(id);
-    $('show-hint').hidden = mode !== 'exercises';
+    const interactiveMode = mode === 'exercises' || mode === 'exams';
+    $('show-solution').hidden = !interactiveMode || !attempts.has(active.id);
+    $('show-hint').hidden = !interactiveMode;
     $('check-answer').hidden = mode === 'console';
-    $('run-command').hidden = !!active.choice;
+    $('run-command').hidden = isShortInput(active);
     $('run-command').disabled = false;
     $('reset-terminal').hidden = mode === 'test';
     $('show-solution').setAttribute('aria-expanded', 'false');
     $('show-solution').disabled = false;
+    drawPlan(null);
     $('university-results').replaceChildren();
-    feedback(mode === 'test' ? testScore() : mode === 'exercises' && completed.has(id) ? 'Exercițiu rezolvat anterior.' : '');
+    feedback(mode === 'test' ? testScore() : interactiveMode && completed.has(active.id) ? 'Exercițiu rezolvat anterior.' : '');
     $('check-answer').disabled = false;
     const list = exercisesInLab();
     document.querySelector('.lab-pagination').hidden = mode === 'console';
-    $('previous-exercise').disabled = list[0].id === id;
-    $('next-university-exercise').disabled = list.at(-1).id === id;
+    if (mode !== 'console' && list.length) {
+      $('previous-exercise').disabled = list[0].id === active.id;
+      $('next-university-exercise').disabled = list.at(-1).id === active.id;
+    }
     if (focus) $('exercise-title').focus();
   }
 
@@ -264,6 +368,15 @@
       }
       structure.append(relations);
     }
+    if (data.indexes?.length) {
+      const idxWrap = node('div');
+      idxWrap.className = 'sql-relations';
+      idxWrap.append(node('strong', 'Indecși'));
+      for (const idx of data.indexes) {
+        idxWrap.append(node('code', idx.sql || `${idx.name} (${idx.columns.join(', ')})`));
+      }
+      structure.append(idxWrap);
+    }
     const records = pagedTable(data.columns.map(column => column[0]), data.rows,
       'Date ' + data.name, 'Date', rowCount(data.rows.length));
     return data.rows.length ? [records, structure] : [structure, records];
@@ -322,7 +435,8 @@
       insert.setAttribute('aria-label', 'Inserează tabelul ' + table.name);
       insert.onclick = () => insertIdentifier(table.name, 'table');
       const details = node('details');
-      details.append(node('summary', 'Coloane și date'));
+      const idxCount = table.indexes?.length || 0;
+      details.append(node('summary', idxCount ? `Coloane, date și ${idxCount} ${idxCount === 1 ? 'index' : 'indecși'}` : 'Coloane și date'));
       const columns = node('div');
       columns.className = 'schema-columns';
       for (const [name, type] of table.columns) {
@@ -334,6 +448,32 @@
         columns.append(button);
       }
       details.append(columns);
+      if (idxCount) {
+        const idxBox = node('div');
+        idxBox.className = 'schema-indexes';
+        const idxHeading = node('p', 'Indecși disponibili');
+        idxHeading.className = 'schema-indexes-title';
+        const idxList = node('ul');
+        for (const idx of table.indexes) {
+          const li = node('li');
+          li.append(node('strong', idx.name));
+          if (idx.unique) {
+            const tag = node('span', 'UNIQUE');
+            tag.className = 'schema-idx-tag';
+            li.append(tag);
+          }
+          if (idx.partial) {
+            const tag = node('span', 'PARTIAL');
+            tag.className = 'schema-idx-tag';
+            li.append(tag);
+          }
+          li.append(document.createTextNode(' (' + idx.columns.join(', ') + ')'));
+          if (idx.sql) li.title = idx.sql;
+          idxList.append(li);
+        }
+        idxBox.append(idxHeading, idxList);
+        details.append(idxBox);
+      }
       const complete = full.get(table.name);
       details.addEventListener('toggle', () => {
         if (!details.open || details.dataset.rendered) return;
@@ -391,6 +531,7 @@
     $('run-command').disabled = false;
     $('show-solution').disabled = false;
     feedback('');
+    drawPlan(null);
     $('university-results').replaceChildren();
   });
   input.addEventListener('click', () => guideSchema());
@@ -398,7 +539,7 @@
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      $('terminal-form').requestSubmit($(active.choice ? 'check-answer' : 'run-command'));
+      $('terminal-form').requestSubmit($(isShortInput(active) ? 'check-answer' : 'run-command'));
     }
   });
 
@@ -423,6 +564,7 @@
     $('check-answer').disabled = true;
     $('run-command').disabled = true;
     $('show-solution').disabled = false;
+    drawPlan(null);
     $('university-results').replaceChildren();
     feedback(action === 'run' ? 'Se execută comenzile…' : 'Se verifică răspunsul…');
     try {
@@ -446,11 +588,14 @@
         if (result.correct) {
           completed.add(id);
           const label = optionLabel(active);
-          exercise.selectedOptions[0].textContent = label;
-          taskList.querySelector('[aria-current]').textContent = label;
+          if (exercise.selectedOptions[0]) exercise.selectedOptions[0].textContent = label;
+          const currentBtn = taskList.querySelector('[aria-current]');
+          if (currentBtn) currentBtn.textContent = label;
+          updateProgressSummary();
           try { localStorage.setItem(storageKey, JSON.stringify([...completed])); } catch {}
         }
       }
+      drawPlan(result.plan, result.indexesUsed);
       for (const [index, item] of result.results.entries()) {
         const title = result.results.length === 1 ? 'Rezultat' : 'Rezultat ' + (index + 1);
         $('university-results').append(pagedTable(item.columns, item.rows, title, title, rowCount(item.count)));
@@ -497,22 +642,38 @@
     mode = next;
     document.body.dataset.labMode = mode;
     document.querySelector('.lab-controls').hidden = mode === 'console';
+    const consoleControls = $('console-controls');
+    if (consoleControls) consoleControls.hidden = mode !== 'console';
     lab.closest('label').hidden = mode === 'test';
-    for (const name of ['exercises', 'console']) {
-      $('mode-' + name).setAttribute('aria-pressed', String(name === mode));
+    for (const name of ['exercises', 'exams', 'console']) {
+      $('mode-' + name)?.setAttribute('aria-pressed', String(name === mode));
     }
     if (mode === 'console') {
-      showExercise(consoleExercise.id);
+      const targetConsole = CONSOLE_EXERCISES[requested] ? requested : activeConsoleId;
+      if (consoleDb) consoleDb.value = targetConsole;
+      showExercise(targetConsole);
+    } else if (mode === 'test') {
+      const id = testIds.includes(requested) ? requested : testIds[0];
+      populateLabs(labOf(id));
+      drawOptions();
+      showExercise(id);
     } else {
-      const id = mode === 'test' ? (testIds.includes(requested) ? requested : testIds[0]) : lastExercise;
-      lab.value = id[0];
+      const fallback = mode === 'exams' ? lastExamExercise : lastPracticeExercise;
+      const requestedItem = catalog.find(item => item.id === requested);
+      const matchesMode = requestedItem && (mode === 'exams' ? requestedItem.exam : !requestedItem.exam);
+      const id = matchesMode ? requested : fallback;
+      populateLabs(labOf(id));
       drawOptions();
       showExercise(id);
     }
   }
 
-  for (const name of ['exercises', 'console']) {
+  for (const name of ['exercises', 'exams', 'console']) {
     $('mode-' + name).onclick = () => { if (catalog.length) { changeMode(name); if (name === 'console') finishChoice(); } };
+  }
+
+  if (consoleDb) {
+    consoleDb.onchange = () => { showExercise(consoleDb.value); finishChoice(); };
   }
 
   $('reset-terminal').onclick = () => {
@@ -542,8 +703,15 @@
       const params = new URL(location.href).searchParams;
       const requested = params.get('ex');
       const requestedMode = params.get('mod');
-      lastExercise = catalog.some(item => item.id === requested) ? requested : catalog[0].id;
-      changeMode(['console', 'test'].includes(requestedMode) ? requestedMode : 'exercises', requested);
+      const firstPractice = catalog.find(item => !item.exam)?.id || catalog[0].id;
+      const firstExam = catalog.find(item => item.id === 'e5-1')?.id || catalog.find(item => item.exam)?.id || catalog[0].id;
+      const requestedItem = catalog.find(item => item.id === requested);
+      lastPracticeExercise = requestedItem && !requestedItem.exam ? requested : firstPractice;
+      lastExamExercise = requestedItem && requestedItem.exam ? requested : firstExam;
+      const initialMode = ['console', 'test', 'exams', 'exercises'].includes(requestedMode)
+        ? requestedMode
+        : (requestedItem?.exam ? 'exams' : 'exercises');
+      changeMode(initialMode, requested);
       lab.disabled = false;
       exercise.disabled = false;
       $('exercise-workspace').hidden = false;
@@ -560,10 +728,11 @@
       if (!Array.isArray(saved)) return;
       completed.clear();
       saved.forEach(id => completed.add(id));
-      if (active && mode === 'exercises') {
+      if (active && (mode === 'exercises' || mode === 'exams')) {
         drawOptions();
         exercise.value = active.id;
         updateTaskSelection(active.id);
+        updateProgressSummary();
       }
     } catch { /* Storage may be unavailable. */ }
   }

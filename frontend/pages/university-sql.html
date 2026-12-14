@@ -17,6 +17,7 @@
     <a class="wordmark" href="/" aria-label="PolymathHub — Acasă">Polymath<span>Hub</span></a>
     <nav aria-label="Domenii">
       <a href="/sql-university.html" aria-current="page">SQL</a>
+      <a href="/aoc.html">Laborator AOC</a>
       <a href="/#cursuri?domeniu=limbi">Alte domenii</a>
     </nav>
   </header>
@@ -32,20 +33,30 @@
         <button type="button" class="picker-toggle secondary" id="picker-toggle" aria-expanded="false" aria-controls="picker-content">Schimbă exercițiul <span aria-hidden="true">⌄</span></button>
         <div id="picker-content">
           <nav class="lab-modes" aria-label="Mod de lucru">
-            <button id="mode-exercises" type="button" aria-pressed="true"><img src="assets/icons/list.svg" alt="">Exerciții</button>
-            <button id="mode-console" type="button" aria-pressed="false"><img src="assets/icons/code.svg" alt="">Consolă liberă</button>
+            <button id="mode-exercises" type="button" aria-pressed="true"><img src="assets/icons/list.svg" alt="">Exersare</button>
+            <button id="mode-exams" type="button" aria-pressed="false"><img src="assets/icons/check.svg" alt="">Examene</button>
+            <button id="mode-console" type="button" aria-pressed="false"><img src="assets/icons/code.svg" alt="">Consolă</button>
           </nav>
           <div class="lab-controls">
             <label for="lab-select">Laborator
               <select id="lab-select" disabled>
-                <option value="4">Lab 4 · Structură și modificări</option>
-                <option value="5">Lab 5 · Interogări</option>
+                <option value="4">Lab 4 · Exersare — Structură și modificări</option>
+                <option value="5">Lab 5 · Exersare — Interogări</option>
               </select>
             </label>
+            <p id="lab-progress-summary" class="lab-progress-summary" aria-live="polite"></p>
             <label class="lab-compact-choice" for="exercise-select">Exercițiu
               <select id="exercise-select" disabled></select>
             </label>
             <nav id="lab-task-list" aria-label="Sarcinile laboratorului"></nav>
+          </div>
+          <div id="console-controls" class="lab-controls" hidden>
+            <label for="console-db-select">Bază de date
+              <select id="console-db-select">
+                <option value="5-console">Companie (Lab 4–5)</option>
+                <option value="shop-console">Magazin Online + 16 Indecși (Examene)</option>
+              </select>
+            </label>
           </div>
         </div>
       </aside>
@@ -85,6 +96,7 @@
             <p id="university-hint" class="hint-content" hidden></p>
             <p id="university-feedback" role="status" aria-live="polite"></p>
             <pre id="university-solution" hidden></pre>
+            <section id="university-plan" class="query-plan" aria-label="Plan de execuție SQLite" hidden></section>
             <section id="university-results" aria-label="Rezultate"></section>
               </div>
             </div>

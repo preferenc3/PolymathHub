@@ -11,6 +11,11 @@
       "Pornești de la clienți și folosești LEFT JOIN.", "Folosești INNER JOIN.", "Grupezi doar tabelul comenzilor.",
       "LEFT JOIN păstrează fiecare rând din tabelul clienților. Pentru un client fără comenzi, coloanele din partea dreaptă primesc NULL."
     ],
+    "Baze de date · 1FN–FNBC": [
+      "În R(A, B, C) cu dependențele AB → C și C → B, cheile candidate sunt AB și AC. În ce formă normală se află relația?",
+      "Este în 3FN, dar NU în FNBC.", "Este deja în FNBC.", "Nu este nici măcar în 2FN.",
+      "B este atribut prim (aparține cheii AB), ceea ce satisface 3FN; însă C nu este supercheie, deci FNBC este încălcată."
+    ],
     "Java": [
       "Două obiecte String construite separat conțin textul «Ana». Cum compari conținutul lor?",
       "a.equals(b)", "a == b", "a.length() == b.length()",

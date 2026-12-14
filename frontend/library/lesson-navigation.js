@@ -60,7 +60,8 @@
     ...(typeof MEGA_EXPANDED_CURRICULUM !== "undefined" ? MEGA_EXPANDED_CURRICULUM : []),
     ...(typeof RUST_RESOURCES_CURRICULUM !== "undefined" ? RUST_RESOURCES_CURRICULUM : []),
     ...(typeof GO_AI_SECURITY_CURRICULUM !== "undefined" ? GO_AI_SECURITY_CURRICULUM : []),
-    ...(typeof FOUNDATION_CURRICULUM !== "undefined" ? FOUNDATION_CURRICULUM : [])
+    ...(typeof FOUNDATION_CURRICULUM !== "undefined" ? FOUNDATION_CURRICULUM : []),
+    ...(typeof DB_NORMALIZATION_CURRICULUM !== "undefined" ? DB_NORMALIZATION_CURRICULUM : [])
   ];
 
   // Deduplicare inteligentă pe baza ID-ului
@@ -753,6 +754,7 @@
 
   const TRACK_ICONS = {
     "HTML": "&lt;/&gt;",
+    "Baze de date · 1FN–FNBC": `<svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>`,
     "SQL": `<svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>`,
     "Java": `<svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>`,
     "JavaScript": `<svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`,
@@ -777,6 +779,7 @@
 
   const trackDescriptions = {
     "HTML": "Structura unei pagini de la zero. Titluri, paragrafe, linkuri, imagini și liste.",
+    "Baze de date · 1FN–FNBC": "Normalizarea relațiilor (1FN, 2FN, 3FN, FNBC), anomalii, dependențe funcționale, închiderea X⁺ și modelare EA.",
     "SQL": "Baze de date relaționale, clauze SELECT, filtrări WHERE, JOIN-uri și agregări analitice.",
     "Java": "POO, clase, polimorfism, colecții avansate și Spring Boot REST API.",
     "JavaScript": "Dezvoltare web modernă, funcții ES6+, asincronism async/await și manipulare DOM Tree.",
@@ -800,6 +803,7 @@
   };
 
   const trackDivisions = {
+    "Baze de date · 1FN–FNBC": "Informatică și Programare",
     "SQL": "Informatică și Programare",
     "Java": "Informatică și Programare",
     "JavaScript": "Informatică și Programare",
@@ -827,7 +831,7 @@
 
   function getTracks() {
     const tracksOrder = [
-      "SQL", "Java", "HTML", "JavaScript", "TypeScript & React", "C & C++", "Rust & Sisteme Moderne", "Go & Sisteme Distribuite", "C#", "Python",
+      "Baze de date · 1FN–FNBC", "SQL", "Java", "HTML", "JavaScript", "TypeScript & React", "C & C++", "Rust & Sisteme Moderne", "Go & Sisteme Distribuite", "C#", "Python",
       "DevOps & Sisteme Linux", "Algoritmi & Structuri de Date", "Securitate Cibernetică & Web", "Inteligență Artificială & ML", "Resurse & Proiecte Open-Source",
       "Engleză (A1–A2)", "Engleză (B1–B2)", "Engleză (C1–C2)", "Engleză: Familie & Hobby",
       "Limba Franceză", "Limba Spaniolă"
