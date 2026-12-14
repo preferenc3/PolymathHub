@@ -163,9 +163,9 @@
     };
   }
 
-  function findPinAt(x, y, preferDir = null) {
+  function findPinAt(x, y, preferDir = null, radius = 14) {
     let best = null;
-    let bestDist = 14;
+    let bestDist = radius;
     for (let i = circuit.components.length - 1; i >= 0; i--) {
       const comp = circuit.components[i];
       const def = E.COMPONENT_DEFS[comp.type];
@@ -876,20 +876,87 @@
   // =========================================================================
   // PALETTE & INSPECTOR
   // =========================================================================
-  function buildPalette() {
+  const PALETTE_SHORT_CAT = {
+    'Intrări & Ceas': 'Intrări',
+    'Porți logice': 'Porți',
+    'Bistabili': 'Bistabili',
+    'Contoare & MSI': 'Contoare',
+    'Conexiuni & Ieșiri': 'Ieșiri',
+  };
+  let activePaletteCat = 'Intrări & Ceas';
+  let boardZoomed = false;
+
+  const isMobileViewport = () => window.matchMedia('(max-width: 960px)').matches;
+
+  function setPartsMenuOpen(open) {
+    const toggle = $('parts-menu-toggle');
+    const drawer = $('aoc-sidebar-drawer');
+    if (!toggle || !drawer) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    drawer.classList.toggle('is-open', open);
+    if (open) setOptionsMenuOpen(false);
+  }
+
+  function setOptionsMenuOpen(open) {
+    const toggle = $('options-menu-toggle');
+    const drawer = $('aoc-options-drawer');
+    if (!toggle || !drawer) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    drawer.classList.toggle('is-open', open);
+    if (open) setPartsMenuOpen(false);
+  }
+
+  function selectPaletteCategory(cat) {
+    activePaletteCat = cat;
+    const tabsHost = $('aoc-palette-tabs');
+    if (tabsHost) {
+      for (const tab of tabsHost.querySelectorAll('[role="tab"]')) {
+        tab.setAttribute('aria-selected', String(tab.dataset.cat === cat));
+      }
+    }
     const host = $('aoc-palette');
+    if (host) {
+      for (const panel of host.querySelectorAll('.palette-group')) {
+        panel.hidden = panel.dataset.cat !== cat;
+      }
+    }
+  }
+
+  function buildPalette() {
+    const tabsHost = $('aoc-palette-tabs');
+    const host = $('aoc-palette');
+    tabsHost.replaceChildren();
     host.replaceChildren();
     const groups = new Map();
     for (const def of Object.values(E.COMPONENT_DEFS)) {
       if (!groups.has(def.category)) groups.set(def.category, []);
       groups.get(def.category).push(def);
     }
+    let idx = 0;
     for (const [cat, defs] of groups.entries()) {
+      const tabId = 'pcat-tab-' + idx;
+      const panelId = 'pcat-panel-' + idx;
+      idx++;
+
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.role = 'tab';
+      tab.id = tabId;
+      tab.dataset.cat = cat;
+      tab.setAttribute('aria-controls', panelId);
+      tab.setAttribute('aria-selected', String(cat === activePaletteCat));
+      tab.textContent = PALETTE_SHORT_CAT[cat] || cat;
+      tab.onclick = () => selectPaletteCategory(cat);
+      tabsHost.append(tab);
+
       const section = document.createElement('div');
       section.className = 'palette-group';
-      const title = document.createElement('h3');
-      title.textContent = cat;
-      section.append(title);
+      section.id = panelId;
+      section.dataset.cat = cat;
+      section.setAttribute('role', 'tabpanel');
+      section.setAttribute('aria-labelledby', tabId);
+      section.hidden = cat !== activePaletteCat;
+
       const grid = document.createElement('div');
       grid.className = 'palette-grid';
       for (const def of defs) {
@@ -902,7 +969,6 @@
         btn.innerHTML = `<span class="palette-chip">${def.short}</span><span>${def.name}</span>`;
         btn.onclick = () => {
           pushUndo();
-          // Place nicely near center with slight stagger
           const offset = (circuit.components.length % 5) * 20;
           const comp = E.addComponent(circuit, def.type, 260 + offset, 120 + offset);
           E.evaluate(circuit);
@@ -910,6 +976,7 @@
           selectedCompId = comp.id;
           selectedWireId = null;
           setTool('select');
+          if (isMobileViewport()) setPartsMenuOpen(false);
           updateInspector();
           renderAll();
         };
@@ -937,6 +1004,7 @@
   function updateInspector() {
     const box = $('aoc-inspector');
     if (wiringFrom) {
+      box.classList.remove('is-empty');
       box.innerHTML = `
         <div class="inspector-row">
           <strong>Conectare fir din ${wiringFrom.name}</strong>
@@ -953,9 +1021,11 @@
     const comp = circuit.components.find(c => c.id === selectedCompId);
     const wire = circuit.wires.find(w => w.id === selectedWireId);
     if (!comp && !wire) {
+      box.classList.add('is-empty');
       box.innerHTML = '<p class="inspector-empty">Selectează o piesă sau un fir de pe placă pentru a edita eticheta ori a-l șterge. Dublu-click pe un fir adaugă un punct de ramificație (•).</p>';
       return;
     }
+    box.classList.remove('is-empty');
     if (wire) {
       box.innerHTML = `
         <div class="inspector-row">
@@ -1076,7 +1146,8 @@
 
     // Check pin click first (works in both Select and Wire tools!)
     const preferDir = wiringFrom ? (wiringFrom.dir === 'out' ? 'in' : 'out') : null;
-    const pin = findPinAt(pos.x, pos.y, preferDir);
+    const pinRadius = e.pointerType === 'touch' ? 20 : 14;
+    const pin = findPinAt(pos.x, pos.y, preferDir, pinRadius);
     if (pin) {
       if (!wiringFrom) {
         // Start wire
@@ -1211,7 +1282,7 @@
     if (wiringFrom && e.target === boardCanvas) {
       const pos = canvasCoords(boardCanvas, e);
       const preferDir = wiringFrom.dir === 'out' ? 'in' : 'out';
-      const targetPin = findPinAt(pos.x, pos.y, preferDir);
+      const targetPin = findPinAt(pos.x, pos.y, preferDir, e.pointerType === 'touch' ? 20 : 14);
       if (targetPin && targetPin.compId !== wiringFrom.compId) {
         pushUndo();
         const dstComp = circuit.components.find(c => c.id === targetPin.compId);
@@ -1286,6 +1357,8 @@
     if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
     if (e.key === 'Escape') {
       wiringFrom = null;
+      setPartsMenuOpen(false);
+      setOptionsMenuOpen(false);
       setTool('select');
       updateInspector();
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -1379,7 +1452,10 @@
       sel.append(new Option(p.title, p.id));
     }
     sel.value = activePresetId;
-    sel.onchange = () => loadPreset(sel.value);
+    sel.onchange = () => {
+      loadPreset(sel.value);
+      if (isMobileViewport()) setOptionsMenuOpen(false);
+    };
   }
 
   // =========================================================================
@@ -1588,6 +1664,16 @@
   $('tool-select').onclick = () => setTool('select');
   $('tool-wire').onclick = () => setTool('wire');
   $('tool-delete').onclick = () => setTool('delete');
+  $('parts-menu-toggle').onclick = () => setPartsMenuOpen($('parts-menu-toggle').getAttribute('aria-expanded') !== 'true');
+  $('btn-close-parts').onclick = () => setPartsMenuOpen(false);
+  $('options-menu-toggle').onclick = () => setOptionsMenuOpen($('options-menu-toggle').getAttribute('aria-expanded') !== 'true');
+  $('btn-zoom-board').onclick = () => {
+    boardZoomed = !boardZoomed;
+    $('aoc-canvas-frame').classList.toggle('is-zoomed', boardZoomed);
+    $('btn-zoom-board').setAttribute('aria-pressed', String(boardZoomed));
+    $('btn-zoom-board').textContent = boardZoomed ? '🔍 Potrivește placa' : '🔍 Mărește placa';
+    if (isMobileViewport()) setOptionsMenuOpen(false);
+  };
   $('btn-undo').onclick = performUndo;
   $('btn-clear-board').onclick = () => {
     stopSimulation();

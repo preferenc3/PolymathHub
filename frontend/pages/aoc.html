@@ -35,66 +35,76 @@
     </section>
 
     <nav class="aoc-tabs" aria-label="Secțiuni AOC">
-      <button id="tab-workbench" type="button" aria-pressed="true">1. Banc de lucru &amp; Osciloscop</button>
-      <button id="tab-labs" type="button" aria-pressed="false">2. Laboratoare verificate (8)</button>
-      <button id="tab-exam" type="button" aria-pressed="false">3. Teste Examen AOC (20)</button>
+      <button id="tab-workbench" type="button" aria-pressed="true">1. Banc &amp; Osciloscop</button>
+      <button id="tab-labs" type="button" aria-pressed="false">2. Laboratoare (8)</button>
+      <button id="tab-exam" type="button" aria-pressed="false">3. Teste Examen (20)</button>
     </nav>
 
     <!-- TAB 1: WORKBENCH + OSCILLOSCOPE -->
     <section id="panel-workbench" class="aoc-panel" aria-label="Banc de lucru digital">
-      <div class="aoc-banner">
-        <div class="aoc-banner-copy">
-          <h2 id="workbench-banner-title"></h2>
-          <p id="workbench-banner-desc"></p>
-        </div>
-        <div class="aoc-banner-controls">
-          <label class="aoc-preset-label" for="preset-select">Șablon gata făcut
-            <select id="preset-select"></select>
-          </label>
-          <div id="workbench-lab-actions" class="aoc-lab-actions" hidden>
-            <button id="btn-verify-lab" type="button" class="primary">Verifică circuitul</button>
-            <button id="btn-lab-hint" type="button" class="secondary">Indiciu</button>
-            <button id="btn-lab-solution" type="button" class="secondary" hidden>Încarcă soluția</button>
-          </div>
-        </div>
+      <div class="aoc-quickbar" role="toolbar" aria-label="Control rapid simulare și unelte">
+        <button id="btn-run" type="button" class="primary" aria-pressed="false">▶ Rulează</button>
+        <button id="btn-step" type="button" class="secondary">⏭ +1 tact</button>
+        <button id="parts-menu-toggle" type="button" class="secondary aoc-mobile-trigger" aria-expanded="false" aria-controls="aoc-sidebar-drawer">+ Piese</button>
+        <button id="tool-select" type="button" class="secondary" aria-pressed="true">↖ Mută</button>
+        <button id="tool-wire" type="button" class="secondary" aria-pressed="false">〰 Fir</button>
+        <button id="tool-delete" type="button" class="secondary" aria-pressed="false">✕ Scoate</button>
+        <button id="options-menu-toggle" type="button" class="secondary aoc-mobile-trigger" aria-expanded="false" aria-controls="aoc-options-drawer">⚙ Meniu</button>
+      </div>
+
+      <div id="workbench-lab-actions" class="aoc-lab-bar" hidden>
+        <button id="btn-verify-lab" type="button" class="primary">Verifică circuitul</button>
+        <button id="btn-lab-hint" type="button" class="secondary">Indiciu</button>
+        <button id="btn-lab-solution" type="button" class="secondary" hidden>Încarcă soluția</button>
       </div>
 
       <p id="aoc-lab-hint" class="aoc-hint" hidden></p>
       <p id="aoc-lab-feedback" class="aoc-feedback" role="status" aria-live="polite" hidden></p>
 
-      <div class="aoc-toolbar" role="toolbar" aria-label="Control simulare și unelte">
-        <div class="toolbar-group">
-          <button id="btn-run" type="button" class="primary" aria-pressed="false">▶ Rulează</button>
-          <button id="btn-step" type="button" class="secondary">⏭ Pas +1 tact</button>
-          <button id="btn-reset" type="button" class="secondary">↺ Reset</button>
+      <div id="aoc-options-drawer" class="aoc-options-drawer">
+        <div class="aoc-banner">
+          <div class="aoc-banner-copy">
+            <h2 id="workbench-banner-title"></h2>
+            <p id="workbench-banner-desc"></p>
+          </div>
+          <div class="aoc-banner-controls">
+            <label class="aoc-preset-label" for="preset-select">Șablon gata făcut
+              <select id="preset-select"></select>
+            </label>
+          </div>
+        </div>
+        <div class="aoc-secondary-bar">
           <label class="speed-control" for="speed-slider">
             <span>Ceas</span>
             <input id="speed-slider" type="range" min="0.5" max="8" step="0.5" value="2">
             <strong id="speed-label">2.0 Hz</strong>
           </label>
-        </div>
-        <div class="toolbar-group">
-          <button id="tool-select" type="button" class="secondary" aria-pressed="true">↖ Select / Mută</button>
-          <button id="tool-wire" type="button" class="secondary" aria-pressed="false">〰 Fir</button>
-          <button id="tool-delete" type="button" class="secondary" aria-pressed="false">✕ Scoate</button>
-          <button id="btn-undo" type="button" class="secondary" disabled>↩ Undo</button>
-          <button id="btn-clear-board" type="button" class="secondary">Curăță placa</button>
+          <div class="toolbar-group">
+            <button id="btn-reset" type="button" class="secondary">↺ Reset</button>
+            <button id="btn-undo" type="button" class="secondary" disabled>↩ Undo</button>
+            <button id="btn-clear-board" type="button" class="secondary">Curăță placa</button>
+            <button id="btn-zoom-board" type="button" class="secondary" aria-pressed="false">🔍 Mărește placa</button>
+          </div>
         </div>
       </div>
 
       <div class="aoc-workbench-grid">
-        <aside class="aoc-sidebar" aria-label="Bibliotecă piese">
+        <aside id="aoc-sidebar-drawer" class="aoc-sidebar" aria-label="Bibliotecă piese">
           <div class="sidebar-head">
-            <h2>Piese &amp; Module</h2>
-            <small>Apasă sau trage pe placă</small>
+            <div>
+              <h2>Piese &amp; Module</h2>
+              <small>Alege categoria și apasă o piesă</small>
+            </div>
+            <button id="btn-close-parts" type="button" class="secondary small-btn aoc-mobile-close" aria-label="Închide meniul de piese">Închide ✕</button>
           </div>
+          <div id="aoc-palette-tabs" class="palette-tabs" role="tablist" aria-label="Categorii piese"></div>
           <div id="aoc-palette" class="aoc-palette"></div>
         </aside>
 
         <div class="aoc-stage-col">
           <div class="aoc-inspector" id="aoc-inspector"></div>
 
-          <div class="aoc-canvas-frame">
+          <div id="aoc-canvas-frame" class="aoc-canvas-frame" tabindex="0" role="region" aria-label="Suprafață placă de circuit">
             <canvas id="aoc-board" width="920" height="440" aria-label="Placă de circuit digital interactivă"></canvas>
           </div>
           <p class="aoc-shortcuts">
